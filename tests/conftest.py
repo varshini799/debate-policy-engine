@@ -10,7 +10,7 @@ os.environ.setdefault("AWS_DEFAULT_REGION", "us-east-1")
 
 import pytest  # noqa: E402
 
-from debate.local import run_debate  # noqa: E402
+from harness import run_debate  # noqa: E402
 from fakes import FakeLLM  # noqa: E402
 
 QUESTION = "Should our school ban phones in class?"

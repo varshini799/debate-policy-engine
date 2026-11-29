@@ -1,4 +1,4 @@
-"""Tiny client for the deployed API (stdlib only)."""
+"""Shared HTTP client for the scripts that talk to the deployed API (stdlib only, retries network errors)."""
 import json
 import subprocess
 import time

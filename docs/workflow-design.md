@@ -114,7 +114,7 @@ Convergence does not depend on the agents agreeing. The round cap ends the debat
 
 ## 5. Tools and data contracts
 
-Full definitions: [decision-record.schema.json](../schemas/decision-record.schema.json) (all records) and [tool-specs.json](../schemas/tool-specs.json) (Bedrock tool specs).
+Full definitions: [decision-record.schema.json](../schemas/decision-record.schema.json) (all records) and [src/debate/tools.py](../src/debate/tools.py) (Bedrock tool specs).
 
 | Tool | Kind | Input | Output (`$defs`) | Never does |
 |------|------|-------|------------------|------------|
@@ -255,8 +255,8 @@ flowchart LR
 | `tests/test_limits.py`: 3rd lookup → LIMIT_REACHED; 5th model call forced to submit; truncation | resource limits | R4 |
 | `tests/test_length_bias.py` + `eval/length_bias_probe.py` | I3 | R1 |
 | `tests/test_state_machine.py`: the ASL Choice compares to `cap`; every Task has Retry and Catch | determinism in the deployed path | G2, bonus +4 |
-| `scripts/chaos_test.py`: one live run per fault point, plus all at once | invariant holds under faults | bonus +3 |
-| `tests/test_concurrency.py` (8 local) + `scripts/load_test.py` (5 live): every record valid, each has exactly its requested rounds | determinism under load | bonus +2 |
+| `scripts/live_tests.py chaos`: one live run per fault point, plus all at once | invariant holds under faults | bonus +3 |
+| `tests/test_concurrency.py` (8 local) + `scripts/live_tests.py load` (5 live): every record valid, each has exactly its requested rounds | determinism under load | bonus +2 |
 | `submission/decision-record.json` + `submission/audit-log.json` from a real deployed run | submission items | §8 |
 
 Tests run with `pytest` and a stub Bedrock client, so they need no AWS account. The live probes are separate scripts.

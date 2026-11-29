@@ -6,7 +6,7 @@ import pytest
 
 from debate import asl, config, handlers
 from debate.llm import PermanentError
-from debate.local import run_debate
+from harness import run_debate
 from debate.store import MemoryStore
 from conftest import body
 from fakes import FakeLLM
@@ -61,8 +61,8 @@ def test_tampered_cap_cannot_exceed_hard_maximum():
     and the debate FAILS rather than emitting an over-length record."""
     store, llm = MemoryStore(), FakeLLM()
     handlers.STORE, handlers.LLM = store, llm
-    from debate.local import FUNCTIONS
-    from debate.sfn_local import Execution, ExecutionFailed
+    from harness import FUNCTIONS
+    from sfn_local import Execution, ExecutionFailed
     handlers.create_debate(body(3), starter=lambda *_: None)
     debate_id = next(k[0] for k in store.items)
     store.update_meta(debate_id, cap=9)

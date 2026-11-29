@@ -3,8 +3,6 @@
 Bounds per turn: MAX_MODEL_CALLS_PER_TURN model calls (the last one forces submit_argument),
 plus at most one repair call, MAX_LOOKUPS_PER_TURN evidence lookups, MAX_ARGUMENT_CHARS of text.
 """
-import json
-import re
 
 from . import config, evidence, prompts, schema
 from .llm import PermanentError, tool_uses, usage_of

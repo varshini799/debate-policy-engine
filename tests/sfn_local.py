@@ -1,4 +1,4 @@
-"""A small Amazon States Language interpreter for the subset asl.py uses.
+"""Test helper: a small Amazon States Language interpreter for the subset asl.py uses.
 
 It runs the same definition CDK deploys, with Lambda tasks replaced by Python callables, so the
 tests prove the deployed loop's round cap. Supported: Pass, Task (lambda:invoke), Choice (And,

@@ -1,6 +1,6 @@
 """Lambda entry points.
 
-api_handler          HTTP API: GET /, POST /debates, GET /debates/{id}[/audit|/validate], GET /config
+api_handler          HTTP API: GET /, POST /debates, GET /debates/{id}[/audit|/validate]
 pro_handler          Step Functions task: one PRO turn
 con_handler          Step Functions task: one CON turn
 judge_handler        Step Functions task: mode = score | bias | verdict
@@ -128,10 +128,6 @@ def api_handler(event, context=None):
     try:
         if method == "GET" and path in ("/", "/index.html"):
             return _resp(200, _index_html(), "text/html; charset=utf-8")
-        if method == "GET" and path == "/config":
-            return _resp(200, {"faults_enabled": config.faults_enabled(), "min_rounds": config.MIN_ROUNDS,
-                               "max_rounds": config.HARD_MAX_ROUNDS,
-                               "fault_points": schema.record_schema()["$defs"]["faultPoint"]["enum"]})
         if method == "POST" and path == "/debates":
             try:
                 body = json.loads(event.get("body") or "")

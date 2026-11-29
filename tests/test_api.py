@@ -4,7 +4,7 @@ import json
 import pytest
 
 from debate import handlers
-from debate.local import run_debate
+from harness import run_debate
 from conftest import body
 from fakes import FakeLLM
 
@@ -66,8 +66,6 @@ def test_unknown_ids_and_paths():
     assert call("DELETE", "/debates")[0] == 404
 
 
-def test_index_and_config():
+def test_index_is_served():
     c, html = call("GET", "/")
-    assert c == 200 and "<form" in html
-    c, cfg = call("GET", "/config")
-    assert c == 200 and cfg["max_rounds"] == 5 and "lookup_evidence" in cfg["fault_points"]
+    assert c == 200 and "<form" in html and "fault" not in html.lower().replace("default", "")

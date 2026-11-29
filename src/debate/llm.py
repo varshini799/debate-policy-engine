@@ -56,9 +56,6 @@ def tool_uses(response: dict) -> list[dict]:
     return [c["toolUse"] for c in response["output"]["message"]["content"] if "toolUse" in c]
 
 
-def text_of(response: dict) -> str:
-    return "".join(c.get("text", "") for c in response["output"]["message"]["content"]).strip()
-
 
 def usage_of(response: dict) -> dict:
     u = response.get("usage", {})

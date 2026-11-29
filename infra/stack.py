@@ -8,7 +8,7 @@ from aws_cdk import (CfnOutput, Duration, RemovalPolicy, Stack, aws_apigatewayv2
                      aws_iam as iam, aws_lambda as _lambda, aws_logs as logs, aws_stepfunctions as sfn)
 from constructs import Construct
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))  # to import debate.asl / config
 from debate import asl, config  # noqa: E402
 
 MODEL_ID = config.MODEL_ID
@@ -78,7 +78,7 @@ class DebateStack(Stack):
 
         api = apigw.HttpApi(self, "Api", description="Debate engine (unauthenticated demo)")
         li = integ.HttpLambdaIntegration("ApiInteg", api_fn)
-        for path, method in [("/", "GET"), ("/config", "GET"), ("/debates", "POST"), ("/debates/{id}", "GET"),
+        for path, method in [("/", "GET"), ("/debates", "POST"), ("/debates/{id}", "GET"),
                              ("/debates/{id}/audit", "GET"), ("/debates/{id}/validate", "GET")]:
             api.add_routes(path=path, methods=[apigw.HttpMethod(method)], integration=li)
         # Unauthenticated demo: throttle so nobody can run up a Bedrock bill.

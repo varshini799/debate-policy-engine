@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680" width="1200" height="680" font-family="system-ui, -apple-system, Segoe UI, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+    <style>
+      .box { stroke-width: 1.5; rx: 10; }
+      .t { font-size: 15px; font-weight: 700; fill: #0f172a; }
+      .s { font-size: 12px; fill: #334155; }
+      .l { font-size: 11.5px; fill: #475569; }
+      .ln { stroke: #475569; stroke-width: 1.6; fill: none; }
+      .edge { fill: #fff; stroke: #cbd5e1; }
+      .cmp { fill: #fff7ed; stroke: #ea580c; }
+      .orc { fill: #fdf2f8; stroke: #db2777; }
+      .ai  { fill: #ecfeff; stroke: #0891b2; }
+      .db  { fill: #eff6ff; stroke: #2563eb; }
+      .msg { fill: #fef2f2; stroke: #dc2626; }
+      .ops { fill: #f1f5f9; stroke: #64748b; }
+      .sec { fill: #f0fdf4; stroke: #16a34a; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="680" fill="#ffffff"/>
+  <text x="40" y="34" font-size="19" font-weight="700" fill="#0f172a">Debate-to-Decision Policy Engine: AWS architecture</text>
+  <text x="1160" y="34" font-size="12" fill="#64748b" text-anchor="end">one CDK stack · us-east-1 · DebatePolicyEngineStack</text>
+
+  <!-- top row -->
+  <rect class="box edge" x="40" y="70" width="160" height="70"/>
+  <text class="t" x="120" y="100" text-anchor="middle">User (browser)</text>
+  <text class="s" x="120" y="120" text-anchor="middle">index.html form</text>
+
+  <rect class="box cmp" x="250" y="70" width="180" height="70"/>
+  <text class="t" x="340" y="100" text-anchor="middle">API Gateway</text>
+  <text class="s" x="340" y="120" text-anchor="middle">HTTP API · throttled 10 rps</text>
+
+  <rect class="box cmp" x="480" y="70" width="170" height="70"/>
+  <text class="t" x="565" y="100" text-anchor="middle">ApiFn λ</text>
+  <text class="s" x="565" y="120" text-anchor="middle">validate · start · poll</text>
+
+  <rect class="box orc" x="700" y="56" width="460" height="98"/>
+  <text class="t" x="930" y="82" text-anchor="middle">Step Functions: DebateStateMachine</text>
+  <text class="s" x="930" y="104" text-anchor="middle">loop: ProTurn → ConTurn → RoundCheck (round ≤ cap AND ≤ 5)</text>
+  <text class="s" x="930" y="122" text-anchor="middle">then ScoreRounds → BiasCheck → Verdict → EmitRecord → Notify</text>
+  <text class="s" x="930" y="140" text-anchor="middle">every task: Retry (throttling) + Catch → MarkFailed</text>
+
+  <path class="ln" d="M200,105 L248,105" marker-end="url(#a)"/>
+  <text class="l" x="224" y="96" text-anchor="middle">HTTPS</text>
+  <path class="ln" d="M430,105 L478,105" marker-end="url(#a)"/>
+  <path class="ln" d="M650,105 L698,105" marker-end="url(#a)"/>
+  <text class="l" x="674" y="96" text-anchor="middle">Start</text>
+  <text class="l" x="120" y="160" text-anchor="middle">POST /debates · GET /debates/{id}</text>
+  <text class="l" x="120" y="175" text-anchor="middle">(page polls every 3 s)</text>
+
+  <!-- invoke bus -->
+  <path class="ln" d="M930,154 L930,192"/>
+  <path class="ln" d="M330,192 L1090,192"/>
+  <text class="l" x="1000" y="184">invokes</text>
+  <g>
+    <path class="ln" d="M330,192 L330,228" marker-end="url(#a)"/>
+    <path class="ln" d="M482,192 L482,228" marker-end="url(#a)"/>
+    <path class="ln" d="M634,192 L634,228" marker-end="url(#a)"/>
+    <path class="ln" d="M786,192 L786,228" marker-end="url(#a)"/>
+    <path class="ln" d="M938,192 L938,228" marker-end="url(#a)"/>
+    <path class="ln" d="M1090,192 L1090,228" marker-end="url(#a)"/>
+  </g>
+
+  <!-- lambdas row -->
+  <rect class="box cmp" x="260" y="230" width="140" height="70"/>
+  <text class="t" x="330" y="258" text-anchor="middle">ProFn λ</text>
+  <text class="s" x="330" y="278" text-anchor="middle">one Pro turn</text>
+  <rect class="box cmp" x="412" y="230" width="140" height="70"/>
+  <text class="t" x="482" y="258" text-anchor="middle">ConFn λ</text>
+  <text class="s" x="482" y="278" text-anchor="middle">one Con turn</text>
+  <rect class="box cmp" x="564" y="230" width="140" height="70"/>
+  <text class="t" x="634" y="258" text-anchor="middle">JudgeFn λ</text>
+  <text class="s" x="634" y="278" text-anchor="middle">score · bias · verdict</text>
+  <rect class="box cmp" x="716" y="230" width="140" height="70"/>
+  <text class="t" x="786" y="258" text-anchor="middle">EmitFn λ</text>
+  <text class="s" x="786" y="278" text-anchor="middle">validate · hash · store</text>
+  <rect class="box cmp" x="868" y="230" width="140" height="70"/>
+  <text class="t" x="938" y="258" text-anchor="middle">NotifyFn λ</text>
+  <text class="s" x="938" y="278" text-anchor="middle">email the record</text>
+  <rect class="box cmp" x="1020" y="230" width="140" height="70"/>
+  <text class="t" x="1090" y="258" text-anchor="middle">MarkFailedFn λ</text>
+  <text class="s" x="1090" y="278" text-anchor="middle">record FAILED</text>
+
+  <!-- bedrock + ses -->
+  <rect class="box ai" x="260" y="350" width="444" height="70"/>
+  <text class="t" x="482" y="378" text-anchor="middle">Amazon Bedrock: Claude Sonnet 4.6</text>
+  <text class="s" x="482" y="398" text-anchor="middle">converse() · forced tool calls · temperature 0 · quota 10 requests/min</text>
+  <path class="ln" d="M330,300 L330,348" marker-end="url(#a)"/>
+  <path class="ln" d="M482,300 L482,348" marker-end="url(#a)"/>
+  <path class="ln" d="M634,300 L634,348" marker-end="url(#a)"/>
+
+  <rect class="box msg" x="868" y="350" width="140" height="70"/>
+  <text class="t" x="938" y="378" text-anchor="middle">Amazon SES</text>
+  <text class="s" x="938" y="398" text-anchor="middle">record as attachment</text>
+  <path class="ln" d="M938,300 L938,348" marker-end="url(#a)"/>
+
+  <!-- ApiFn to DynamoDB route -->
+  <path class="ln" d="M565,140 L565,168 L215,168 L215,462" marker-end="url(#a)"/>
+  <text class="l" x="232" y="330" transform="rotate(-90 232 330)" text-anchor="middle">write META · read status + record</text>
+
+  <!-- data / ops / security bands -->
+  <rect class="box db" x="40" y="464" width="1120" height="62"/>
+  <text class="t" x="600" y="490" text-anchor="middle">Amazon DynamoDB: one table, one partition per debate (PK = DEBATE#id)</text>
+  <text class="s" x="600" y="510" text-anchor="middle">META (status) · TURN#R1-PRO … · SCORE# · BIAS · VERDICT · RECORD (validated decision record) · AUDIT#000001 … (audit log) · TTL 30 days</text>
+  <path class="ln" d="M786,300 L786,462" marker-end="url(#a)"/>
+  <path class="ln" d="M1090,300 L1090,462" marker-end="url(#a)"/>
+  <text class="l" x="1080" y="440" text-anchor="end">every function reads/writes</text>
+  <text class="l" x="1080" y="454" text-anchor="end">its debate's partition</text>
+
+  <rect class="box ops" x="40" y="540" width="1120" height="50"/>
+  <text class="t" x="600" y="562" text-anchor="middle">Amazon CloudWatch</text>
+  <text class="s" x="600" y="580" text-anchor="middle">logs for every function and the state machine · metrics (DebatesCompleted/Failed, RoundsExecuted, RoundCapExceeded, LookupFailures, Repairs, BiasFlagged) · dashboard · 2 alarms</text>
+
+  <rect class="box sec" x="40" y="604" width="1120" height="50"/>
+  <text class="t" x="600" y="626" text-anchor="middle">AWS IAM: one least-privilege role per function, no API keys anywhere</text>
+  <text class="s" x="600" y="644" text-anchor="middle">only Pro/Con/Judge may call bedrock:InvokeModel (only on the Sonnet 4.6 profile + its 3 model ARNs) · only ApiFn may start the state machine · only NotifyFn may send email</text>
+</svg>

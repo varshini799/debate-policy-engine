@@ -1,12 +1,11 @@
-"""Run a whole debate on this machine: same handlers, same ASL, in-memory store.
+"""Test harness: run a whole debate on this machine with the REAL handlers and the REAL state machine
+definition (asl.py), an in-memory store, and a fake (or real) Bedrock client.
 
-    from debate.local import run_debate
-    rec, execution = run_debate({...}, llm=FakeLLM())        # tests
-    rec, execution = run_debate({...}, llm=BedrockLLM())     # live Bedrock, no AWS stack needed
+    code, out, execution = run_debate({...}, llm=FakeLLM())
 """
-from . import asl, handlers
-from .sfn_local import Execution, ExecutionFailed
-from .store import MemoryStore
+from debate import asl, handlers
+from debate.store import MemoryStore
+from sfn_local import Execution, ExecutionFailed
 
 FUNCTIONS = {
     "ProFn": handlers.pro_handler, "ConFn": handlers.con_handler, "JudgeFn": handlers.judge_handler,

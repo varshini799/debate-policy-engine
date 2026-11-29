@@ -71,5 +71,3 @@ def definition() -> dict:
         },
     }
 
-
-FUNCTION_VARS = ["ProFn", "ConFn", "JudgeFn", "EmitFn", "NotifyFn", "MarkFailedFn"]

@@ -1,4 +1,4 @@
-"""Build the Lambda bundle in build/lambda (no Docker needed).
+"""Build the Lambda code bundle in build/lambda (no Docker needed). Called by app.py on every synth.
 
   src/debate/**                      -> build/lambda/debate/
   schemas/decision-record.schema.json-> build/lambda/debate/schemas/
@@ -31,7 +31,7 @@ def build():
     shutil.rmtree(OUT, ignore_errors=True)
     shutil.copytree(DEPS, OUT, ignore=shutil.ignore_patterns(".done", "*.dist-info", "__pycache__"))
     pkg = OUT / "debate"
-    shutil.copytree(ROOT / "src" / "debate", pkg, ignore=shutil.ignore_patterns("__pycache__", "sfn_local.py", "local.py"))
+    shutil.copytree(ROOT / "src" / "debate", pkg, ignore=shutil.ignore_patterns("__pycache__"))
     for src, sub in [("schemas/decision-record.schema.json", "schemas"), ("data/evidence_corpus.json", "data"),
                      ("web/index.html", "web")]:
         (pkg / sub).mkdir(exist_ok=True)

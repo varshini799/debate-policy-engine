@@ -5,7 +5,6 @@ MODEL_ID = os.environ.get("MODEL_ID", "us.anthropic.claude-sonnet-4-6")
 REGION = os.environ.get("AWS_REGION", "us-east-1")
 TEMPERATURE = 0.0
 
-MIN_ROUNDS = 3
 HARD_MAX_ROUNDS = 5            # also enforced by the state machine Choice and the record schema
 TURNS_PER_ROUND = 2            # PRO then CON
 

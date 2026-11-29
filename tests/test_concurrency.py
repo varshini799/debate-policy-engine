@@ -1,8 +1,8 @@
 """Bonus (load): 5+ concurrent debates each stop on their own cap and produce valid, independent records."""
 from concurrent.futures import ThreadPoolExecutor
 
-from debate import handlers, schema
-from debate.local import run_debate
+from debate import schema
+from harness import run_debate
 from debate.store import MemoryStore
 from conftest import body
 from fakes import FakeLLM

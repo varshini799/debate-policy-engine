@@ -2,7 +2,6 @@
 
 The OUTCOME is decided by code (schema.outcome_for) from the totals. The LLM only explains it.
 """
-import json
 import re
 import statistics
 
@@ -280,7 +279,7 @@ def verdict(debate_id, store, llm, faults=()):
         system += ("\nThe outcome is SYNTHESIS, so the synthesis field is REQUIRED: recommendation, "
                    "taken_from_pro (at least one item) and taken_from_con (at least one item).")
     messages = [{"role": "user", "content": [{"text": f"SCORES AND ARGUMENTS:\n{table}\n\nBias check: {bc['note']}"}]}]
-    v, status = None, None
+    v = None
     for attempt in (1, 2):
         resp = llm.converse(system, messages, ROLE_TOOLS["JUDGE_VERDICT"], tool_choice="submit_verdict",
                             max_tokens=1200)
