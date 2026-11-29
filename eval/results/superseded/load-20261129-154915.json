@@ -1,0 +1,56 @@
+{
+  "pass": false,
+  "concurrent": 5,
+  "runs": [
+    {
+      "debate_id": "0ed808dd-6383-4ec5-bb51-2a62e6992468",
+      "cap": 3,
+      "rounds": 3,
+      "status": "COMPLETED",
+      "valid": true,
+      "seconds": 721,
+      "outcome": "CON",
+      "pass": true
+    },
+    {
+      "debate_id": "43834b9f-6408-4d2c-ad97-f0fc7799e3b6",
+      "cap": 4,
+      "rounds": 4,
+      "status": "DEGRADED",
+      "valid": true,
+      "seconds": 765,
+      "outcome": "CON",
+      "pass": true
+    },
+    {
+      "debate_id": "3b5c2abc-1266-4b0a-b9cd-8f834ca0dc54",
+      "cap": 5,
+      "rounds": 5,
+      "status": "DEGRADED",
+      "valid": true,
+      "seconds": 820,
+      "outcome": "SYNTHESIS",
+      "pass": true
+    },
+    {
+      "debate_id": "09d8ddc6-c0f1-45c5-bdbd-b0b6566b6866",
+      "cap": 3,
+      "rounds": 0,
+      "status": "FAILED",
+      "valid": false,
+      "seconds": 654,
+      "outcome": null,
+      "pass": false
+    },
+    {
+      "debate_id": "a2e60ac6-b4da-4749-826e-f54bac69cbfe",
+      "cap": 4,
+      "rounds": 4,
+      "status": "DEGRADED",
+      "valid": true,
+      "seconds": 743,
+      "outcome": "SYNTHESIS",
+      "pass": true
+    }
+  ]
+}

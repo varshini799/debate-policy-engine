@@ -1,0 +1,619 @@
+{
+ "_note": "MOCK evidence corpus for the demo. Summaries are illustrative, not citations of real studies. Stance is relative to the usual proposal on the topic (ban, adopt, introduce).",
+ "items": [
+  {
+   "evidence_id": "EV-001",
+   "topic": "phones in school",
+   "keywords": [
+    "phone",
+    "ban",
+    "classroom",
+    "disruption",
+    "distraction",
+    "attention",
+    "lesson"
+   ],
+   "summary": "Schools in a pilot that collected phones at the start of lessons reported fewer classroom disruptions over one term.",
+   "source": "Mock corpus: phones in school",
+   "stance": "supports"
+  },
+  {
+   "evidence_id": "EV-002",
+   "topic": "phones in school",
+   "keywords": [
+    "phone",
+    "ban",
+    "test",
+    "scores",
+    "grades",
+    "achievement",
+    "learning",
+    "outcomes"
+   ],
+   "summary": "Reviews of school phone bans find small and mixed effects on average test scores.",
+   "source": "Mock corpus: phones in school",
+   "stance": "neutral"
+  },
+  {
+   "evidence_id": "EV-003",
+   "topic": "phones in school",
+   "keywords": [
+    "phone",
+    "parents",
+    "emergency",
+    "contact",
+    "safety",
+    "reach",
+    "children"
+   ],
+   "summary": "In parent surveys, needing to reach children in an emergency is the most common objection to phone bans.",
+   "source": "Mock corpus: phones in school",
+   "stance": "opposes"
+  },
+  {
+   "evidence_id": "EV-004",
+   "topic": "phones in school",
+   "keywords": [
+    "phone",
+    "pouches",
+    "cost",
+    "enforcement",
+    "staff",
+    "time",
+    "lockable"
+   ],
+   "summary": "Lockable phone pouches cost schools money per student and need staff time to hand out and check.",
+   "source": "Mock corpus: phones in school",
+   "stance": "opposes"
+  },
+  {
+   "evidence_id": "EV-005",
+   "topic": "phones in school",
+   "keywords": [
+    "phone",
+    "ban",
+    "bullying",
+    "social",
+    "media",
+    "wellbeing",
+    "break"
+   ],
+   "summary": "Some schools report fewer social-media conflicts during the school day after restricting phones.",
+   "source": "Mock corpus: phones in school",
+   "stance": "supports"
+  },
+  {
+   "evidence_id": "EV-006",
+   "topic": "phones in school",
+   "keywords": [
+    "phone",
+    "learning",
+    "tool",
+    "research",
+    "calculator",
+    "educational",
+    "apps"
+   ],
+   "summary": "Teachers in some subjects use phones for research, quizzes and calculators when devices are allowed.",
+   "source": "Mock corpus: phones in school",
+   "stance": "opposes"
+  },
+  {
+   "evidence_id": "EV-007",
+   "topic": "phones in school",
+   "keywords": [
+    "school",
+    "office",
+    "emergency",
+    "contact",
+    "policy",
+    "reception"
+   ],
+   "summary": "Most schools already route urgent family messages through the school office during the day.",
+   "source": "Mock corpus: phones in school",
+   "stance": "supports"
+  },
+  {
+   "evidence_id": "EV-008",
+   "topic": "remote work",
+   "keywords": [
+    "remote",
+    "work",
+    "productivity",
+    "output",
+    "employees",
+    "home"
+   ],
+   "summary": "Studies of remote work show productivity changes that vary widely by job type, from losses to gains.",
+   "source": "Mock corpus: remote work",
+   "stance": "neutral"
+  },
+  {
+   "evidence_id": "EV-009",
+   "topic": "remote work",
+   "keywords": [
+    "remote",
+    "work",
+    "commute",
+    "time",
+    "cost",
+    "savings",
+    "employees"
+   ],
+   "summary": "Remote workers save commuting time and costs, which employees report as a top benefit.",
+   "source": "Mock corpus: remote work",
+   "stance": "supports"
+  },
+  {
+   "evidence_id": "EV-010",
+   "topic": "remote work",
+   "keywords": [
+    "remote",
+    "work",
+    "collaboration",
+    "mentoring",
+    "junior",
+    "staff",
+    "innovation"
+   ],
+   "summary": "Managers report that mentoring junior staff and spontaneous collaboration are harder when teams are fully remote.",
+   "source": "Mock corpus: remote work",
+   "stance": "opposes"
+  },
+  {
+   "evidence_id": "EV-011",
+   "topic": "remote work",
+   "keywords": [
+    "remote",
+    "work",
+    "office",
+    "space",
+    "rent",
+    "costs",
+    "company"
+   ],
+   "summary": "Companies with mostly remote staff can reduce office space and rent.",
+   "source": "Mock corpus: remote work",
+   "stance": "supports"
+  },
+  {
+   "evidence_id": "EV-012",
+   "topic": "remote work",
+   "keywords": [
+    "remote",
+    "work",
+    "isolation",
+    "loneliness",
+    "mental",
+    "health"
+   ],
+   "summary": "Some fully remote employees report more loneliness and weaker ties to colleagues.",
+   "source": "Mock corpus: remote work",
+   "stance": "opposes"
+  },
+  {
+   "evidence_id": "EV-013",
+   "topic": "four-day week",
+   "keywords": [
+    "four",
+    "day",
+    "week",
+    "trial",
+    "productivity",
+    "wellbeing",
+    "burnout"
+   ],
+   "summary": "Companies in four-day-week trials mostly reported stable output and lower staff burnout.",
+   "source": "Mock corpus: four-day week",
+   "stance": "supports"
+  },
+  {
+   "evidence_id": "EV-014",
+   "topic": "four-day week",
+   "keywords": [
+    "four",
+    "day",
+    "week",
+    "customer",
+    "service",
+    "coverage",
+    "shifts"
+   ],
+   "summary": "Customer-facing teams in four-day-week trials needed rota changes to keep five-day coverage.",
+   "source": "Mock corpus: four-day week",
+   "stance": "opposes"
+  },
+  {
+   "evidence_id": "EV-015",
+   "topic": "four-day week",
+   "keywords": [
+    "four",
+    "day",
+    "week",
+    "recruitment",
+    "retention",
+    "staff",
+    "turnover"
+   ],
+   "summary": "Firms offering a four-day week report it helps recruitment and retention.",
+   "source": "Mock corpus: four-day week",
+   "stance": "supports"
+  },
+  {
+   "evidence_id": "EV-016",
+   "topic": "four-day week",
+   "keywords": [
+    "four",
+    "day",
+    "week",
+    "trial",
+    "self",
+    "selection",
+    "evidence",
+    "quality"
+   ],
+   "summary": "Four-day-week trials mostly involved volunteer companies, so results may not generalise.",
+   "source": "Mock corpus: four-day week",
+   "stance": "neutral"
+  },
+  {
+   "evidence_id": "EV-017",
+   "topic": "ai in education",
+   "keywords": [
+    "ai",
+    "exams",
+    "cheating",
+    "essays",
+    "homework",
+    "detection"
+   ],
+   "summary": "Teachers report AI writing tools make take-home essays harder to assess fairly.",
+   "source": "Mock corpus: ai in education",
+   "stance": "opposes"
+  },
+  {
+   "evidence_id": "EV-018",
+   "topic": "ai in education",
+   "keywords": [
+    "ai",
+    "tutoring",
+    "personalised",
+    "learning",
+    "feedback",
+    "students"
+   ],
+   "summary": "AI tutoring tools can give students instant, personalised feedback outside class hours.",
+   "source": "Mock corpus: ai in education",
+   "stance": "supports"
+  },
+  {
+   "evidence_id": "EV-019",
+   "topic": "ai in education",
+   "keywords": [
+    "ai",
+    "detection",
+    "tools",
+    "false",
+    "positives",
+    "accuracy"
+   ],
+   "summary": "AI-text detectors produce false positives, so they are unreliable as proof of cheating.",
+   "source": "Mock corpus: ai in education",
+   "stance": "neutral"
+  },
+  {
+   "evidence_id": "EV-020",
+   "topic": "ai in education",
+   "keywords": [
+    "ai",
+    "literacy",
+    "skills",
+    "future",
+    "jobs",
+    "workplace"
+   ],
+   "summary": "Employers increasingly expect graduates to know how to use AI tools responsibly.",
+   "source": "Mock corpus: ai in education",
+   "stance": "supports"
+  },
+  {
+   "evidence_id": "EV-021",
+   "topic": "homework",
+   "keywords": [
+    "homework",
+    "achievement",
+    "secondary",
+    "primary",
+    "benefit"
+   ],
+   "summary": "Homework is linked to higher achievement for older pupils but shows little benefit in primary school.",
+   "source": "Mock corpus: homework",
+   "stance": "neutral"
+  },
+  {
+   "evidence_id": "EV-022",
+   "topic": "homework",
+   "keywords": [
+    "homework",
+    "stress",
+    "sleep",
+    "family",
+    "time"
+   ],
+   "summary": "Large homework loads are associated with student stress and less sleep.",
+   "source": "Mock corpus: homework",
+   "stance": "opposes"
+  },
+  {
+   "evidence_id": "EV-023",
+   "topic": "homework",
+   "keywords": [
+    "homework",
+    "practice",
+    "retention",
+    "revision"
+   ],
+   "summary": "Regular short practice at home helps pupils retain material.",
+   "source": "Mock corpus: homework",
+   "stance": "supports"
+  },
+  {
+   "evidence_id": "EV-024",
+   "topic": "school uniforms",
+   "keywords": [
+    "school",
+    "uniform",
+    "cost",
+    "families",
+    "expense"
+   ],
+   "summary": "Uniform costs can be a burden for low-income families, especially with branded items.",
+   "source": "Mock corpus: school uniforms",
+   "stance": "opposes"
+  },
+  {
+   "evidence_id": "EV-025",
+   "topic": "school uniforms",
+   "keywords": [
+    "school",
+    "uniform",
+    "belonging",
+    "identity",
+    "peer",
+    "pressure",
+    "clothes"
+   ],
+   "summary": "Supporters say uniforms reduce peer pressure about clothes and build a sense of belonging.",
+   "source": "Mock corpus: school uniforms",
+   "stance": "supports"
+  },
+  {
+   "evidence_id": "EV-026",
+   "topic": "school uniforms",
+   "keywords": [
+    "school",
+    "uniform",
+    "behaviour",
+    "attainment",
+    "evidence"
+   ],
+   "summary": "Evidence that uniforms improve behaviour or attainment is weak.",
+   "source": "Mock corpus: school uniforms",
+   "stance": "neutral"
+  },
+  {
+   "evidence_id": "EV-027",
+   "topic": "plastic bags",
+   "keywords": [
+    "plastic",
+    "bag",
+    "charge",
+    "ban",
+    "usage",
+    "reduction"
+   ],
+   "summary": "Charges on single-use plastic bags have sharply reduced how many bags shoppers take.",
+   "source": "Mock corpus: plastic bags",
+   "stance": "supports"
+  },
+  {
+   "evidence_id": "EV-028",
+   "topic": "plastic bags",
+   "keywords": [
+    "plastic",
+    "bag",
+    "alternatives",
+    "paper",
+    "cotton",
+    "environmental",
+    "footprint"
+   ],
+   "summary": "Paper and cotton bags have higher production footprints and must be reused many times to break even.",
+   "source": "Mock corpus: plastic bags",
+   "stance": "opposes"
+  },
+  {
+   "evidence_id": "EV-029",
+   "topic": "plastic bags",
+   "keywords": [
+    "plastic",
+    "bag",
+    "litter",
+    "marine",
+    "pollution",
+    "wildlife"
+   ],
+   "summary": "Plastic bags are a visible part of litter and marine pollution.",
+   "source": "Mock corpus: plastic bags",
+   "stance": "supports"
+  },
+  {
+   "evidence_id": "EV-030",
+   "topic": "nuclear power",
+   "keywords": [
+    "nuclear",
+    "power",
+    "low",
+    "carbon",
+    "emissions",
+    "electricity"
+   ],
+   "summary": "Nuclear power has very low lifecycle carbon emissions per unit of electricity.",
+   "source": "Mock corpus: nuclear power",
+   "stance": "supports"
+  },
+  {
+   "evidence_id": "EV-031",
+   "topic": "nuclear power",
+   "keywords": [
+    "nuclear",
+    "power",
+    "plant",
+    "cost",
+    "construction",
+    "delays"
+   ],
+   "summary": "New nuclear plants often face large cost overruns and construction delays.",
+   "source": "Mock corpus: nuclear power",
+   "stance": "opposes"
+  },
+  {
+   "evidence_id": "EV-032",
+   "topic": "nuclear power",
+   "keywords": [
+    "nuclear",
+    "waste",
+    "storage",
+    "long",
+    "term"
+   ],
+   "summary": "Long-term storage of high-level nuclear waste remains politically difficult.",
+   "source": "Mock corpus: nuclear power",
+   "stance": "opposes"
+  },
+  {
+   "evidence_id": "EV-033",
+   "topic": "nuclear power",
+   "keywords": [
+    "nuclear",
+    "reliable",
+    "baseload",
+    "grid",
+    "stability",
+    "renewables"
+   ],
+   "summary": "Nuclear provides steady output that can complement variable wind and solar.",
+   "source": "Mock corpus: nuclear power",
+   "stance": "supports"
+  },
+  {
+   "evidence_id": "EV-034",
+   "topic": "free public transport",
+   "keywords": [
+    "free",
+    "public",
+    "transport",
+    "ridership",
+    "usage",
+    "increase"
+   ],
+   "summary": "Cities that made buses free usually saw ridership rise.",
+   "source": "Mock corpus: free public transport",
+   "stance": "supports"
+  },
+  {
+   "evidence_id": "EV-035",
+   "topic": "free public transport",
+   "keywords": [
+    "free",
+    "public",
+    "transport",
+    "car",
+    "traffic",
+    "congestion",
+    "shift"
+   ],
+   "summary": "Many new riders on free transport were previous walkers or cyclists, not drivers, so car traffic fell less than hoped.",
+   "source": "Mock corpus: free public transport",
+   "stance": "opposes"
+  },
+  {
+   "evidence_id": "EV-036",
+   "topic": "free public transport",
+   "keywords": [
+    "free",
+    "public",
+    "transport",
+    "funding",
+    "cost",
+    "budget",
+    "fares"
+   ],
+   "summary": "Removing fares means the lost revenue must be covered from other budgets.",
+   "source": "Mock corpus: free public transport",
+   "stance": "opposes"
+  },
+  {
+   "evidence_id": "EV-037",
+   "topic": "free public transport",
+   "keywords": [
+    "free",
+    "public",
+    "transport",
+    "low",
+    "income",
+    "access",
+    "equity"
+   ],
+   "summary": "Free fares help low-income residents reach jobs and services.",
+   "source": "Mock corpus: free public transport",
+   "stance": "supports"
+  },
+  {
+   "evidence_id": "EV-038",
+   "topic": "social media age limits",
+   "keywords": [
+    "social",
+    "media",
+    "age",
+    "limit",
+    "teenagers",
+    "mental",
+    "health"
+   ],
+   "summary": "Researchers disagree on how strongly teenage social-media use causes mental-health harm.",
+   "source": "Mock corpus: social media age limits",
+   "stance": "neutral"
+  },
+  {
+   "evidence_id": "EV-039",
+   "topic": "social media age limits",
+   "keywords": [
+    "social",
+    "media",
+    "age",
+    "verification",
+    "privacy",
+    "enforcement"
+   ],
+   "summary": "Age verification for social media raises privacy concerns and is easy to get around.",
+   "source": "Mock corpus: social media age limits",
+   "stance": "opposes"
+  },
+  {
+   "evidence_id": "EV-040",
+   "topic": "social media age limits",
+   "keywords": [
+    "social",
+    "media",
+    "children",
+    "online",
+    "harms",
+    "exposure"
+   ],
+   "summary": "Younger children on social media are more exposed to harmful content and contact.",
+   "source": "Mock corpus: social media age limits",
+   "stance": "supports"
+  }
+ ]
+}

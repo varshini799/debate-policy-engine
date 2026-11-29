@@ -1,0 +1,86 @@
+{
+  "pass": true,
+  "runs": [
+    {
+      "faults": [
+        "lookup_evidence"
+      ],
+      "debate_id": "1ad6e277-4ee8-4b12-b838-a54638380fe8",
+      "status": "DEGRADED",
+      "email_status": "SENT",
+      "rounds": 3,
+      "valid": true,
+      "pass": true
+    },
+    {
+      "faults": [
+        "agent_output"
+      ],
+      "debate_id": "3f0f3a5d-c961-4974-95c6-3e7b33a82516",
+      "status": "DEGRADED",
+      "email_status": "SENT",
+      "rounds": 3,
+      "valid": true,
+      "pass": true
+    },
+    {
+      "faults": [
+        "score_argument"
+      ],
+      "debate_id": "fe5a196a-d8eb-4e11-b715-70b5c66bbc2b",
+      "status": "DEGRADED",
+      "email_status": "SENT",
+      "rounds": 3,
+      "valid": true,
+      "pass": true
+    },
+    {
+      "faults": [
+        "judge_output"
+      ],
+      "debate_id": "076b1502-da76-48d5-8fa2-78788999bd74",
+      "status": "DEGRADED",
+      "email_status": "SENT",
+      "rounds": 3,
+      "valid": true,
+      "pass": true
+    },
+    {
+      "faults": [
+        "transient_error"
+      ],
+      "debate_id": "a9c29a87-3e34-4923-9398-7cfca2f6d2c1",
+      "status": "DEGRADED",
+      "email_status": "SENT",
+      "rounds": 3,
+      "valid": true,
+      "pass": true
+    },
+    {
+      "faults": [
+        "ses_email"
+      ],
+      "debate_id": "ae825307-43c8-487f-a26c-dc7d84e332eb",
+      "status": "DEGRADED",
+      "email_status": "FAILED",
+      "rounds": 3,
+      "valid": true,
+      "pass": true
+    },
+    {
+      "faults": [
+        "lookup_evidence",
+        "agent_output",
+        "score_argument",
+        "judge_output",
+        "transient_error"
+      ],
+      "debate_id": "7f980e8d-f305-4153-a931-06b3c2b47a01",
+      "status": "DEGRADED",
+      "email_status": "SENT",
+      "rounds": 3,
+      "valid": true,
+      "pass": true
+    }
+  ]
+}

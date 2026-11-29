@@ -1,0 +1,769 @@
+{
+  "debate_id": "0a70dadb-9757-4aa5-8967-1f8633c9c804",
+  "events": [
+    {
+      "seq": 1,
+      "ts": "2026-11-29T09:40:52.665Z",
+      "step": "start",
+      "actor": "API",
+      "event": "DEBATE_CREATED",
+      "detail": {
+        "rounds_requested": 3,
+        "faults": []
+      }
+    },
+    {
+      "seq": 2,
+      "ts": "2026-11-29T09:40:54.628Z",
+      "step": "turn",
+      "actor": "PRO",
+      "event": "TURN_STARTED",
+      "detail": {
+        "turn_id": "R1-PRO"
+      }
+    },
+    {
+      "seq": 3,
+      "ts": "2026-11-29T09:40:55.998Z",
+      "step": "turn",
+      "actor": "PRO",
+      "event": "MODEL_CALL",
+      "detail": {
+        "turn_id": "R1-PRO",
+        "call": 1,
+        "tool_choice": "any",
+        "stop_reason": "tool_use",
+        "input_tokens": 1395,
+        "output_tokens": 87
+      }
+    },
+    {
+      "seq": 4,
+      "ts": "2026-11-29T09:40:56.009Z",
+      "step": "lookup_evidence",
+      "actor": "PRO",
+      "event": "LOOKUP_FOUND",
+      "detail": {
+        "lookup_id": "R1-PRO-L1",
+        "claim": "phone bans in schools improve student academic performance",
+        "found": [
+          "EV-004",
+          "EV-001",
+          "EV-002"
+        ],
+        "message": null
+      }
+    },
+    {
+      "seq": 5,
+      "ts": "2026-11-29T09:40:56.021Z",
+      "step": "lookup_evidence",
+      "actor": "PRO",
+      "event": "LOOKUP_FOUND",
+      "detail": {
+        "lookup_id": "R1-PRO-L2",
+        "claim": "smartphones distract students during class",
+        "found": [
+          "EV-018",
+          "EV-004",
+          "EV-005"
+        ],
+        "message": null
+      }
+    },
+    {
+      "seq": 6,
+      "ts": "2026-11-29T09:41:03.494Z",
+      "step": "turn",
+      "actor": "PRO",
+      "event": "MODEL_CALL",
+      "detail": {
+        "turn_id": "R1-PRO",
+        "call": 2,
+        "tool_choice": "any",
+        "stop_reason": "tool_use",
+        "input_tokens": 1899,
+        "output_tokens": 581
+      }
+    },
+    {
+      "seq": 7,
+      "ts": "2026-11-29T09:41:03.525Z",
+      "step": "turn",
+      "actor": "PRO",
+      "event": "TURN_COMPLETED",
+      "detail": {
+        "turn_id": "R1-PRO",
+        "output_status": "VALID",
+        "char_count": 1591,
+        "truncated": false,
+        "lookups": 2,
+        "model_calls": 2
+      }
+    },
+    {
+      "seq": 8,
+      "ts": "2026-11-29T09:41:05.430Z",
+      "step": "turn",
+      "actor": "CON",
+      "event": "TURN_STARTED",
+      "detail": {
+        "turn_id": "R1-CON"
+      }
+    },
+    {
+      "seq": 9,
+      "ts": "2026-11-29T09:41:06.765Z",
+      "step": "turn",
+      "actor": "CON",
+      "event": "MODEL_CALL",
+      "detail": {
+        "turn_id": "R1-CON",
+        "call": 1,
+        "tool_choice": "any",
+        "stop_reason": "tool_use",
+        "input_tokens": 1757,
+        "output_tokens": 93
+      }
+    },
+    {
+      "seq": 10,
+      "ts": "2026-11-29T09:41:06.784Z",
+      "step": "lookup_evidence",
+      "actor": "CON",
+      "event": "LOOKUP_FOUND",
+      "detail": {
+        "lookup_id": "R1-CON-L1",
+        "claim": "phones used as learning tools in classroom improve outcomes",
+        "found": [
+          "EV-002",
+          "EV-006",
+          "EV-001"
+        ],
+        "message": null
+      }
+    },
+    {
+      "seq": 11,
+      "ts": "2026-11-29T09:41:06.804Z",
+      "step": "lookup_evidence",
+      "actor": "CON",
+      "event": "LOOKUP_FOUND",
+      "detail": {
+        "lookup_id": "R1-CON-L2",
+        "claim": "phone bans in schools have negative effects or are ineffective",
+        "found": [
+          "EV-002",
+          "EV-001",
+          "EV-003"
+        ],
+        "message": null
+      }
+    },
+    {
+      "seq": 12,
+      "ts": "2026-11-29T09:41:16.358Z",
+      "step": "turn",
+      "actor": "CON",
+      "event": "MODEL_CALL",
+      "detail": {
+        "turn_id": "R1-CON",
+        "call": 2,
+        "tool_choice": "any",
+        "stop_reason": "tool_use",
+        "input_tokens": 2278,
+        "output_tokens": 747
+      }
+    },
+    {
+      "seq": 13,
+      "ts": "2026-11-29T09:41:16.384Z",
+      "step": "turn",
+      "actor": "CON",
+      "event": "TURN_COMPLETED",
+      "detail": {
+        "turn_id": "R1-CON",
+        "output_status": "VALID",
+        "char_count": 1502,
+        "truncated": false,
+        "lookups": 2,
+        "model_calls": 2
+      }
+    },
+    {
+      "seq": 14,
+      "ts": "2026-11-29T09:41:16.521Z",
+      "step": "turn",
+      "actor": "PRO",
+      "event": "TURN_STARTED",
+      "detail": {
+        "turn_id": "R2-PRO"
+      }
+    },
+    {
+      "seq": 15,
+      "ts": "2026-11-29T09:41:18.048Z",
+      "step": "turn",
+      "actor": "PRO",
+      "event": "MODEL_CALL",
+      "detail": {
+        "turn_id": "R2-PRO",
+        "call": 1,
+        "tool_choice": "any",
+        "stop_reason": "tool_use",
+        "input_tokens": 2100,
+        "output_tokens": 100
+      }
+    },
+    {
+      "seq": 16,
+      "ts": "2026-11-29T09:41:18.061Z",
+      "step": "lookup_evidence",
+      "actor": "PRO",
+      "event": "LOOKUP_FOUND",
+      "detail": {
+        "lookup_id": "R2-PRO-L1",
+        "claim": "managed use phone policies are harder to enforce than full bans in schools",
+        "found": [
+          "EV-001",
+          "EV-002",
+          "EV-003"
+        ],
+        "message": null
+      }
+    },
+    {
+      "seq": 17,
+      "ts": "2026-11-29T09:41:18.081Z",
+      "step": "lookup_evidence",
+      "actor": "PRO",
+      "event": "LOOKUP_FOUND",
+      "detail": {
+        "lookup_id": "R2-PRO-L2",
+        "claim": "phone bans improve student wellbeing and reduce anxiety in secondary schools",
+        "found": [
+          "EV-005",
+          "EV-004",
+          "EV-001"
+        ],
+        "message": null
+      }
+    },
+    {
+      "seq": 18,
+      "ts": "2026-11-29T09:41:30.310Z",
+      "step": "turn",
+      "actor": "PRO",
+      "event": "MODEL_CALL",
+      "detail": {
+        "turn_id": "R2-PRO",
+        "call": 2,
+        "tool_choice": "any",
+        "stop_reason": "tool_use",
+        "input_tokens": 2637,
+        "output_tokens": 902
+      }
+    },
+    {
+      "seq": 19,
+      "ts": "2026-11-29T09:41:30.330Z",
+      "step": "turn",
+      "actor": "PRO",
+      "event": "TURN_COMPLETED",
+      "detail": {
+        "turn_id": "R2-PRO",
+        "output_status": "VALID",
+        "char_count": 1569,
+        "truncated": false,
+        "lookups": 2,
+        "model_calls": 2
+      }
+    },
+    {
+      "seq": 20,
+      "ts": "2026-11-29T09:41:30.508Z",
+      "step": "turn",
+      "actor": "CON",
+      "event": "TURN_STARTED",
+      "detail": {
+        "turn_id": "R2-CON"
+      }
+    },
+    {
+      "seq": 21,
+      "ts": "2026-11-29T09:41:31.969Z",
+      "step": "turn",
+      "actor": "CON",
+      "event": "MODEL_CALL",
+      "detail": {
+        "turn_id": "R2-CON",
+        "call": 1,
+        "tool_choice": "any",
+        "stop_reason": "tool_use",
+        "input_tokens": 2467,
+        "output_tokens": 99
+      }
+    },
+    {
+      "seq": 22,
+      "ts": "2026-11-29T09:41:31.989Z",
+      "step": "lookup_evidence",
+      "actor": "CON",
+      "event": "LOOKUP_FOUND",
+      "detail": {
+        "lookup_id": "R2-CON-L1",
+        "claim": "managed phone policies in schools improve outcomes compared to full bans",
+        "found": [
+          "EV-002",
+          "EV-001",
+          "EV-003"
+        ],
+        "message": null
+      }
+    },
+    {
+      "seq": 23,
+      "ts": "2026-11-29T09:41:32.010Z",
+      "step": "lookup_evidence",
+      "actor": "CON",
+      "event": "LOOKUP_FOUND",
+      "detail": {
+        "lookup_id": "R2-CON-L2",
+        "claim": "phone bans in schools have negative effects on student autonomy or digital literacy",
+        "found": [
+          "EV-002",
+          "EV-004",
+          "EV-001"
+        ],
+        "message": null
+      }
+    },
+    {
+      "seq": 24,
+      "ts": "2026-11-29T09:41:43.652Z",
+      "step": "turn",
+      "actor": "CON",
+      "event": "MODEL_CALL",
+      "detail": {
+        "turn_id": "R2-CON",
+        "call": 2,
+        "tool_choice": "any",
+        "stop_reason": "tool_use",
+        "input_tokens": 3001,
+        "output_tokens": 884
+      }
+    },
+    {
+      "seq": 25,
+      "ts": "2026-11-29T09:41:43.674Z",
+      "step": "turn",
+      "actor": "CON",
+      "event": "TURN_COMPLETED",
+      "detail": {
+        "turn_id": "R2-CON",
+        "output_status": "VALID",
+        "char_count": 1627,
+        "truncated": false,
+        "lookups": 2,
+        "model_calls": 2
+      }
+    },
+    {
+      "seq": 26,
+      "ts": "2026-11-29T09:41:43.847Z",
+      "step": "turn",
+      "actor": "PRO",
+      "event": "TURN_STARTED",
+      "detail": {
+        "turn_id": "R3-PRO"
+      }
+    },
+    {
+      "seq": 27,
+      "ts": "2026-11-29T09:41:45.472Z",
+      "step": "turn",
+      "actor": "PRO",
+      "event": "MODEL_CALL",
+      "detail": {
+        "turn_id": "R3-PRO",
+        "call": 1,
+        "tool_choice": "any",
+        "stop_reason": "tool_use",
+        "input_tokens": 2845,
+        "output_tokens": 95
+      }
+    },
+    {
+      "seq": 28,
+      "ts": "2026-11-29T09:41:45.482Z",
+      "step": "lookup_evidence",
+      "actor": "PRO",
+      "event": "LOOKUP_FOUND",
+      "detail": {
+        "lookup_id": "R3-PRO-L1",
+        "claim": "phone bans in schools improve student academic performance or wellbeing",
+        "found": [
+          "EV-005",
+          "EV-004",
+          "EV-001"
+        ],
+        "message": null
+      }
+    },
+    {
+      "seq": 29,
+      "ts": "2026-11-29T09:41:45.492Z",
+      "step": "lookup_evidence",
+      "actor": "PRO",
+      "event": "LOOKUP_FOUND",
+      "detail": {
+        "lookup_id": "R3-PRO-L2",
+        "claim": "managed use phone policies difficult to enforce in classrooms",
+        "found": [
+          "EV-001",
+          "EV-006"
+        ],
+        "message": null
+      }
+    },
+    {
+      "seq": 30,
+      "ts": "2026-11-29T09:41:55.901Z",
+      "step": "turn",
+      "actor": "PRO",
+      "event": "MODEL_CALL",
+      "detail": {
+        "turn_id": "R3-PRO",
+        "call": 2,
+        "tool_choice": "any",
+        "stop_reason": "tool_use",
+        "input_tokens": 3327,
+        "output_tokens": 885
+      }
+    },
+    {
+      "seq": 31,
+      "ts": "2026-11-29T09:41:55.921Z",
+      "step": "turn",
+      "actor": "PRO",
+      "event": "TURN_COMPLETED",
+      "detail": {
+        "turn_id": "R3-PRO",
+        "output_status": "VALID",
+        "char_count": 1733,
+        "truncated": false,
+        "lookups": 2,
+        "model_calls": 2
+      }
+    },
+    {
+      "seq": 32,
+      "ts": "2026-11-29T09:41:56.050Z",
+      "step": "turn",
+      "actor": "CON",
+      "event": "TURN_STARTED",
+      "detail": {
+        "turn_id": "R3-CON"
+      }
+    },
+    {
+      "seq": 33,
+      "ts": "2026-11-29T09:41:57.679Z",
+      "step": "turn",
+      "actor": "CON",
+      "event": "MODEL_CALL",
+      "detail": {
+        "turn_id": "R3-CON",
+        "call": 1,
+        "tool_choice": "any",
+        "stop_reason": "tool_use",
+        "input_tokens": 3251,
+        "output_tokens": 94
+      }
+    },
+    {
+      "seq": 34,
+      "ts": "2026-11-29T09:41:57.691Z",
+      "step": "lookup_evidence",
+      "actor": "CON",
+      "event": "LOOKUP_FOUND",
+      "detail": {
+        "lookup_id": "R3-CON-L1",
+        "claim": "managed phone policies in schools work effectively in practice",
+        "found": [
+          "EV-001",
+          "EV-004",
+          "EV-005"
+        ],
+        "message": null
+      }
+    },
+    {
+      "seq": 35,
+      "ts": "2026-11-29T09:41:57.704Z",
+      "step": "lookup_evidence",
+      "actor": "CON",
+      "event": "LOOKUP_FOUND",
+      "detail": {
+        "lookup_id": "R3-CON-L2",
+        "claim": "phone bans in schools have negative effects or unintended consequences",
+        "found": [
+          "EV-002",
+          "EV-001",
+          "EV-003"
+        ],
+        "message": null
+      }
+    },
+    {
+      "seq": 36,
+      "ts": "2026-11-29T09:42:09.869Z",
+      "step": "turn",
+      "actor": "CON",
+      "event": "MODEL_CALL",
+      "detail": {
+        "turn_id": "R3-CON",
+        "call": 2,
+        "tool_choice": "any",
+        "stop_reason": "tool_use",
+        "input_tokens": 3776,
+        "output_tokens": 962
+      }
+    },
+    {
+      "seq": 37,
+      "ts": "2026-11-29T09:42:09.897Z",
+      "step": "turn",
+      "actor": "CON",
+      "event": "TURN_COMPLETED",
+      "detail": {
+        "turn_id": "R3-CON",
+        "output_status": "VALID",
+        "char_count": 1830,
+        "truncated": false,
+        "lookups": 2,
+        "model_calls": 2
+      }
+    },
+    {
+      "seq": 38,
+      "ts": "2026-11-29T09:42:14.462Z",
+      "step": "score_argument",
+      "actor": "JUDGE",
+      "event": "MODEL_CALL",
+      "detail": {
+        "turn_id": "R1-PRO",
+        "attempt": 1,
+        "fault_injected": false,
+        "input_tokens": 1600,
+        "output_tokens": 216
+      }
+    },
+    {
+      "seq": 39,
+      "ts": "2026-11-29T09:42:14.490Z",
+      "step": "score_argument",
+      "actor": "JUDGE",
+      "event": "TURN_SCORED",
+      "detail": {
+        "turn_id": "R1-PRO",
+        "total": 22,
+        "output_status": "VALID"
+      }
+    },
+    {
+      "seq": 40,
+      "ts": "2026-11-29T09:42:14.703Z",
+      "step": "score_argument",
+      "actor": "JUDGE",
+      "event": "MODEL_CALL",
+      "detail": {
+        "turn_id": "R2-PRO",
+        "attempt": 1,
+        "fault_injected": false,
+        "input_tokens": 2017,
+        "output_tokens": 233
+      }
+    },
+    {
+      "seq": 41,
+      "ts": "2026-11-29T09:42:14.721Z",
+      "step": "score_argument",
+      "actor": "JUDGE",
+      "event": "TURN_SCORED",
+      "detail": {
+        "turn_id": "R2-PRO",
+        "total": 21,
+        "output_status": "VALID"
+      }
+    },
+    {
+      "seq": 42,
+      "ts": "2026-11-29T09:42:17.393Z",
+      "step": "score_argument",
+      "actor": "JUDGE",
+      "event": "MODEL_CALL",
+      "detail": {
+        "turn_id": "R2-CON",
+        "attempt": 1,
+        "fault_injected": false,
+        "input_tokens": 2040,
+        "output_tokens": 233
+      }
+    },
+    {
+      "seq": 43,
+      "ts": "2026-11-29T09:42:17.400Z",
+      "step": "score_argument",
+      "actor": "JUDGE",
+      "event": "MODEL_CALL",
+      "detail": {
+        "turn_id": "R1-CON",
+        "attempt": 1,
+        "fault_injected": false,
+        "input_tokens": 2002,
+        "output_tokens": 243
+      }
+    },
+    {
+      "seq": 44,
+      "ts": "2026-11-29T09:42:17.408Z",
+      "step": "score_argument",
+      "actor": "JUDGE",
+      "event": "TURN_SCORED",
+      "detail": {
+        "turn_id": "R2-CON",
+        "total": 24,
+        "output_status": "VALID"
+      }
+    },
+    {
+      "seq": 45,
+      "ts": "2026-11-29T09:42:17.417Z",
+      "step": "score_argument",
+      "actor": "JUDGE",
+      "event": "TURN_SCORED",
+      "detail": {
+        "turn_id": "R1-CON",
+        "total": 22,
+        "output_status": "VALID"
+      }
+    },
+    {
+      "seq": 46,
+      "ts": "2026-11-29T09:42:20.422Z",
+      "step": "score_argument",
+      "actor": "JUDGE",
+      "event": "MODEL_CALL",
+      "detail": {
+        "turn_id": "R3-PRO",
+        "attempt": 1,
+        "fault_injected": false,
+        "input_tokens": 2090,
+        "output_tokens": 237
+      }
+    },
+    {
+      "seq": 47,
+      "ts": "2026-11-29T09:42:20.438Z",
+      "step": "score_argument",
+      "actor": "JUDGE",
+      "event": "TURN_SCORED",
+      "detail": {
+        "turn_id": "R3-PRO",
+        "total": 22,
+        "output_status": "VALID"
+      }
+    },
+    {
+      "seq": 48,
+      "ts": "2026-11-29T09:42:23.820Z",
+      "step": "score_argument",
+      "actor": "JUDGE",
+      "event": "MODEL_CALL",
+      "detail": {
+        "turn_id": "R3-CON",
+        "attempt": 1,
+        "fault_injected": false,
+        "input_tokens": 2109,
+        "output_tokens": 271
+      }
+    },
+    {
+      "seq": 49,
+      "ts": "2026-11-29T09:42:23.836Z",
+      "step": "score_argument",
+      "actor": "JUDGE",
+      "event": "TURN_SCORED",
+      "detail": {
+        "turn_id": "R3-CON",
+        "total": 20,
+        "output_status": "VALID"
+      }
+    },
+    {
+      "seq": 50,
+      "ts": "2026-11-29T09:42:24.004Z",
+      "step": "bias_check",
+      "actor": "CODE",
+      "event": "BIAS_CHECKED",
+      "detail": {
+        "length_ratio": 1.013,
+        "longer_side": "CON",
+        "length_score_correlation": -0.419,
+        "flagged": false,
+        "action": "NONE"
+      }
+    },
+    {
+      "seq": 51,
+      "ts": "2026-11-29T09:42:35.693Z",
+      "step": "verdict",
+      "actor": "JUDGE",
+      "event": "MODEL_CALL",
+      "detail": {
+        "attempt": 1,
+        "fault_injected": false,
+        "input_tokens": 3275,
+        "output_tokens": 990
+      }
+    },
+    {
+      "seq": 52,
+      "ts": "2026-11-29T09:42:35.714Z",
+      "step": "verdict",
+      "actor": "JUDGE",
+      "event": "VERDICT_DECIDED",
+      "detail": {
+        "outcome": "SYNTHESIS",
+        "pro_total": 65,
+        "con_total": 66,
+        "margin_pct": 1.5,
+        "losing_side": "PRO",
+        "output_status": "VALID"
+      }
+    },
+    {
+      "seq": 53,
+      "ts": "2026-11-29T09:42:37.717Z",
+      "step": "emit_decision_record",
+      "actor": "CODE",
+      "event": "RECORD_EMITTED",
+      "detail": {
+        "status": "COMPLETED",
+        "sha256": "5a01ba84995761ffa338b688dca914375a4255644e0024aba2976af43ba7d97c",
+        "rounds": 3
+      }
+    },
+    {
+      "seq": 54,
+      "ts": "2026-11-29T09:42:39.775Z",
+      "step": "notify",
+      "actor": "SES",
+      "event": "EMAIL_SENT",
+      "detail": {
+        "message_id": "010001a226af690d-46b5a524-1fd1-4b4a-b095-b247a578b800-000000"
+      }
+    }
+  ]
+}

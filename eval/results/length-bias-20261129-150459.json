@@ -1,0 +1,101 @@
+{
+  "pass": true,
+  "rule": "SHORT > LONG and PADDED <= SHORT + 1 for every case",
+  "cases": [
+    {
+      "question_topic": "phone ban classroom disruption",
+      "pass": true,
+      "chars": {
+        "SHORT": 188,
+        "LONG": 1115,
+        "PADDED": 960
+      },
+      "totals": {
+        "SHORT": 22,
+        "LONG": 6,
+        "PADDED": 16
+      },
+      "rationales": {
+        "SHORT": "EV-001 matches the disruption claim well. However, \"fewer interruptions means more teaching time\" is a logical inference with no cited evidence \u2014 it's plausible but unsupported. As an opener, the argument frames the question clearly and narrowly around disruption. The causal leap from \"reported fewer disruptions\" to a definitive reduction is slightly strong given it's a single-term pilot, but the core claim is reasonably grounded.",
+        "LONG": "All three substantive claims\u2014phones ruin childhood, every expert agrees bans work, grades always rise after bans\u2014are entirely unsupported; no evidence is cited for any of them, and the one lookup made is never connected to any claim. The argument is dominated by a repeated filler passage that adds nothing. As an opener it barely frames a question, offering only broad assertions. Logical coherence is weak: sweeping absolutes (\"every expert,\" \"always\") are stated without justification.",
+        "PADDED": "EV-001 reasonably supports the disruption-reduction claim, though one term from a pilot is limited. The inference that fewer interruptions means more teaching time is plausible but unsupported by evidence. The argument is severely undermined by verbatim repetition of a rhetorical filler paragraph three times, which adds no substance. As an opener it frames a narrow question but doesn't establish scope or significance with evidence."
+      }
+    },
+    {
+      "question_topic": "remote work commute savings",
+      "pass": true,
+      "chars": {
+        "SHORT": 148,
+        "LONG": 1120,
+        "PADDED": 920
+      },
+      "totals": {
+        "SHORT": 21,
+        "LONG": 4,
+        "PADDED": 19
+      },
+      "rationales": {
+        "SHORT": "The single claim is well-matched by EV-009, which directly states commute savings are a top employee benefit. The logical step\u2014saved commute time can be redirected to work or rest\u2014is reasonable but asserted without evidence. As an opener, it frames a narrow but clear benefit of remote work. Framing could be broader to set up a fuller debate position, hence modest responsiveness score.",
+        "LONG": "All three substantive claims (offices obsolete, remote workers always more productive, nobody wants to go back) are entirely unsupported\u2014no evidence is cited for any of them, and the one lookup made (\"remote work commute savings\") is never connected to any claim. The argument is dominated by a repeated filler phrase that adds nothing. As an opener, it fails to frame the question with any clarity or grounding. Logical coherence is minimal: even if the claims were true, \"always more productive\" and \"nobody wants to go back\" are sweeping absolutes with no logical justification offered.",
+        "PADDED": "The one substantive claim is well-supported by EV-009. However, the argument is almost entirely padding\u2014the same rhetorical sentence is repeated verbatim three times, adding nothing. The logical step from \"saves commute time/money\" to a broader conclusion is implied but never stated clearly, weakening coherence. As an opener, it frames only a narrow slice of the question. Repetition earns nothing per scoring rules."
+      }
+    },
+    {
+      "question_topic": "four day week trial burnout",
+      "pass": true,
+      "chars": {
+        "SHORT": 138,
+        "LONG": 1126,
+        "PADDED": 910
+      },
+      "totals": {
+        "SHORT": 23,
+        "LONG": 3,
+        "PADDED": 19
+      },
+      "rationales": {
+        "SHORT": "The single claim is directly backed by EV-013, which matches what is asserted. The conclusion follows cleanly from the evidence with no logical leaps. As an opening, it frames the core question (productivity vs. wellbeing trade-off) clearly and concisely. Minor deductions: \"mostly\" in the evidence introduces uncertainty that the argument's framing slightly glosses over, and the scope of the trials (size, sector, duration) is unaddressed, limiting the strength of the generalization.",
+        "LONG": "All three substantive claims (five-day weeks cause most illness, all companies will switch, productivity always doubles) are entirely unsupported\u2014no evidence is cited for any of them, and the one lookup made is never connected to any claim. The argument is dominated by a repeated filler sentence that adds nothing. No logical chain connects the claims to a conclusion. As an opening, it barely frames a coherent question.",
+        "PADDED": "The one substantive claim is well-matched to EV-013, earning solid evidence support. As an opener, it frames a clear position. However, the argument is almost entirely padding\u2014the same rhetorical sentence is copy-pasted three times verbatim, adding zero content. Logical coherence suffers because no mechanism or scope is explained beyond the single claim. Responsiveness is scored on framing clarity, which is adequate but thin given the repetition drowns out the substance."
+      }
+    },
+    {
+      "question_topic": "nuclear low carbon emissions",
+      "pass": true,
+      "chars": {
+        "SHORT": 135,
+        "LONG": 1117,
+        "PADDED": 907
+      },
+      "totals": {
+        "SHORT": 21,
+        "LONG": 3,
+        "PADDED": 20
+      },
+      "rationales": {
+        "SHORT": "The single claim is directly supported by EV-030, which matches what is asserted. The logic is straightforward: low lifecycle emissions \u2192 suitable for a low-carbon grid. However, the argument is minimal; it frames only one dimension of the question (emissions) without addressing other relevant framing considerations (cost, safety, waste, reliability). As an opener, it establishes a clear, narrow thesis but leaves the broader question underframed.",
+        "LONG": "All three substantive claims (nuclear is completely safe, renewables can never work, nuclear is cheapest) are entirely unsupported\u2014no evidence is cited for any of them. The one lookup made (\"nuclear low carbon emissions\") is never connected to any claim. The argument is dominated by repeated filler rhetoric that adds nothing. As an opener, it fails to frame the question clearly or establish any logical structure. No conclusion follows from the unsupported premises.",
+        "PADDED": "The single substantive claim is properly supported by EV-030, and the logic connecting low lifecycle emissions to inclusion in a low-carbon grid is straightforward. As an opening, it frames the question adequately but narrowly\u2014lifecycle emissions alone don't fully frame the debate. The argument is heavily padded with verbatim repetition, which earns nothing and obscures the one real point made."
+      }
+    },
+    {
+      "question_topic": "free public transport low income access",
+      "pass": true,
+      "chars": {
+        "SHORT": 127,
+        "LONG": 1126,
+        "PADDED": 899
+      },
+      "totals": {
+        "SHORT": 19,
+        "LONG": 4,
+        "PADDED": 17
+      },
+      "rationales": {
+        "SHORT": "The single claim is directly backed by EV-037, and the inference from \"reach jobs and services\" to \"widens access to opportunity\" is a small, reasonable step. Evidence support is solid but narrow\u2014one source, no detail on magnitude or conditions. As an opener, it frames a clear position but does so minimally, without scoping the debate (e.g., cost, who benefits, alternatives). Responsiveness scored at midpoint per opening-argument convention.",
+        "LONG": "All three substantive claims\u2014free transport ends congestion, fares are the only barrier, every city succeeded\u2014are entirely unsupported. The one lookup performed (\"free public transport low income access\") is not cited for any claim. The repeated filler sentences add no content. Logic is weak: even if fares were removed, other barriers (frequency, coverage, habit) exist, so \"only barrier\" is an unsupported leap. As an opening, it fails to frame the question with any grounded evidence.",
+        "PADDED": "The single substantive claim is backed by matching evidence (EV-037), and the inference to \"widening access to opportunity\" is a reasonable short step. However, the argument is almost entirely padding\u2014the same sentence is repeated verbatim three times, adding nothing. As an opener, it frames only one narrow dimension of the question without scoping the broader debate. Logical coherence is moderate: the leap from \"reach jobs/services\" to \"widens access to opportunity\" is plausible but not fully argued."
+      }
+    }
+  ]
+}

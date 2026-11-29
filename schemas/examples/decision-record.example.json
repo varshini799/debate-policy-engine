@@ -1,0 +1,392 @@
+{
+  "schema_version": "1.0.0",
+  "debate_id": "00000000-0000-4000-8000-000000000001",
+  "status": "DEGRADED",
+  "created_at": "2026-11-28T10:00:00Z",
+  "completed_at": "2026-11-28T10:08:00Z",
+  "input": {
+    "question": "Should our school ban phones in class?",
+    "context": "Secondary school, ages 11-16.",
+    "rounds_requested": 3,
+    "email": "student@example.com"
+  },
+  "limits": {
+    "max_rounds": 3,
+    "rounds_executed": 3,
+    "turns_per_round": 2,
+    "max_evidence_lookups_per_turn": 2,
+    "max_evidence_lookups_total": 12,
+    "max_model_calls_per_turn": 4,
+    "max_output_tokens_per_turn": 600,
+    "max_argument_chars": 2500,
+    "model_id": "us.anthropic.claude-sonnet-4-6",
+    "region": "us-east-1",
+    "temperature": 0
+  },
+  "rounds": [
+    {
+      "round_number": 1,
+      "turns": [
+        {
+          "turn_id": "R1-PRO",
+          "side": "PRO",
+          "argument": {
+            "position": "Ban phones in class",
+            "critique_of": null,
+            "claims": [
+              {
+                "claim": "Bans reduce disruption",
+                "evidence_ids": [
+                  "EV-004"
+                ]
+              }
+            ],
+            "text": "Phones in class pull attention away from teaching. Collecting them at the door removes the temptation and gives teachers back lesson time."
+          },
+          "char_count": 138,
+          "truncated": false,
+          "evidence": [
+            {
+              "lookup_id": "R1-PRO-L1",
+              "claim": "phone ban classroom disruption",
+              "status": "FOUND",
+              "items": [
+                {
+                  "evidence_id": "EV-004",
+                  "summary": "Pilot schools that collected phones at the door reported fewer classroom disruptions over one term.",
+                  "source": "Mock corpus: education pilot summary",
+                  "stance": "supports"
+                }
+              ]
+            }
+          ],
+          "output_status": "VALID",
+          "model_calls": 2,
+          "started_at": "2026-11-28T10:00:00Z",
+          "ended_at": "2026-11-28T10:00:20Z"
+        },
+        {
+          "turn_id": "R1-CON",
+          "side": "CON",
+          "argument": {
+            "position": "Do not impose a blanket ban",
+            "critique_of": "R1-PRO",
+            "claims": [
+              {
+                "claim": "Parents need emergency contact",
+                "evidence_ids": [
+                  "EV-011"
+                ]
+              }
+            ],
+            "text": "Less disruption is real but narrow. A blanket ban cuts off emergency contact, which is the main worry parents raise.",
+            "critique_points": [
+              "Answers R1-PRO"
+            ]
+          },
+          "char_count": 116,
+          "truncated": false,
+          "evidence": [
+            {
+              "lookup_id": "R1-CON-L1",
+              "claim": "parents emergency contact phones",
+              "status": "FOUND",
+              "items": [
+                {
+                  "evidence_id": "EV-011",
+                  "summary": "Parents cite needing to reach children in emergencies as their main objection to bans.",
+                  "source": "Mock corpus: parent survey",
+                  "stance": "opposes"
+                }
+              ]
+            }
+          ],
+          "output_status": "VALID",
+          "model_calls": 2,
+          "started_at": "2026-11-28T10:01:00Z",
+          "ended_at": "2026-11-28T10:01:20Z"
+        }
+      ]
+    },
+    {
+      "round_number": 2,
+      "turns": [
+        {
+          "turn_id": "R2-PRO",
+          "side": "PRO",
+          "argument": {
+            "position": "Ban phones in class",
+            "critique_of": "R1-CON",
+            "claims": [
+              {
+                "claim": "Office covers emergencies",
+                "evidence_ids": []
+              }
+            ],
+            "text": "Emergency contact can go through the school office, which already handles it for younger pupils. The ban can apply to class time only.",
+            "critique_points": [
+              "Answers R1-CON"
+            ]
+          },
+          "char_count": 134,
+          "truncated": false,
+          "evidence": [
+            {
+              "lookup_id": "R2-PRO-L1",
+              "claim": "school office emergency contact policy",
+              "status": "NO_EVIDENCE_FOUND",
+              "items": [],
+              "message": "no evidence found"
+            }
+          ],
+          "output_status": "VALID",
+          "model_calls": 2,
+          "started_at": "2026-11-28T10:02:00Z",
+          "ended_at": "2026-11-28T10:02:20Z"
+        },
+        {
+          "turn_id": "R2-CON",
+          "side": "CON",
+          "argument": {
+            "position": "Do not impose a blanket ban",
+            "critique_of": "R2-PRO",
+            "claims": [
+              {
+                "claim": "Learning gains are small",
+                "evidence_ids": [
+                  "EV-017"
+                ]
+              }
+            ],
+            "text": "Routing through the office is slower and unproven here. The learning gains from bans are small and mixed, so the cost to families is not justified.",
+            "critique_points": [
+              "Answers R2-PRO"
+            ]
+          },
+          "char_count": 147,
+          "truncated": false,
+          "evidence": [
+            {
+              "lookup_id": "R2-CON-L1",
+              "claim": "phone ban test scores effect",
+              "status": "FOUND",
+              "items": [
+                {
+                  "evidence_id": "EV-017",
+                  "summary": "Studies of phone bans show small, mixed effects on average test scores.",
+                  "source": "Mock corpus: research review",
+                  "stance": "neutral"
+                }
+              ]
+            }
+          ],
+          "output_status": "REPAIRED",
+          "model_calls": 2,
+          "started_at": "2026-11-28T10:03:00Z",
+          "ended_at": "2026-11-28T10:03:20Z"
+        }
+      ]
+    },
+    {
+      "round_number": 3,
+      "turns": [
+        {
+          "turn_id": "R3-PRO",
+          "side": "PRO",
+          "argument": {
+            "position": "Ban phones in class",
+            "critique_of": "R2-CON",
+            "claims": [
+              {
+                "claim": "Disruption is the main outcome",
+                "evidence_ids": [
+                  "EV-004"
+                ]
+              }
+            ],
+            "text": "The case is about disruption and attention, not test scores alone. Mixed score effects do not cancel the disruption evidence.",
+            "critique_points": [
+              "Answers R2-CON"
+            ]
+          },
+          "char_count": 125,
+          "truncated": false,
+          "evidence": [
+            {
+              "lookup_id": "R3-PRO-L1",
+              "claim": "phone ban classroom disruption",
+              "status": "FOUND",
+              "items": [
+                {
+                  "evidence_id": "EV-004",
+                  "summary": "Pilot schools that collected phones at the door reported fewer classroom disruptions over one term.",
+                  "source": "Mock corpus: education pilot summary",
+                  "stance": "supports"
+                }
+              ]
+            }
+          ],
+          "output_status": "VALID",
+          "model_calls": 2,
+          "started_at": "2026-11-28T10:04:00Z",
+          "ended_at": "2026-11-28T10:04:20Z"
+        },
+        {
+          "turn_id": "R3-CON",
+          "side": "CON",
+          "argument": {
+            "position": "Do not impose a blanket ban",
+            "critique_of": "R3-PRO",
+            "claims": [
+              {
+                "claim": "Enforcement has costs",
+                "evidence_ids": [
+                  "EV-022"
+                ]
+              }
+            ],
+            "text": "Even granting less disruption, enforcement has a cost: pouches and staff time. A class-time rule with phones kept in bags gets most of the benefit.",
+            "critique_points": [
+              "Answers R3-PRO"
+            ]
+          },
+          "char_count": 147,
+          "truncated": false,
+          "evidence": [
+            {
+              "lookup_id": "R3-CON-L1",
+              "claim": "cost of phone pouches schools",
+              "status": "FOUND",
+              "items": [
+                {
+                  "evidence_id": "EV-022",
+                  "summary": "Lockable pouches cost schools money per student and need staff time to manage.",
+                  "source": "Mock corpus: procurement note",
+                  "stance": "opposes"
+                }
+              ]
+            }
+          ],
+          "output_status": "VALID",
+          "model_calls": 2,
+          "started_at": "2026-11-28T10:05:00Z",
+          "ended_at": "2026-11-28T10:05:20Z"
+        }
+      ]
+    }
+  ],
+  "scores": [
+    {
+      "turn_id": "R1-PRO",
+      "side": "PRO",
+      "evidence_support": 7,
+      "logical_coherence": 7,
+      "responsiveness": 6,
+      "unsupported_claims": 0,
+      "total": 20,
+      "rationale": "Example rationale for R1-PRO",
+      "output_status": "VALID"
+    },
+    {
+      "turn_id": "R1-CON",
+      "side": "CON",
+      "evidence_support": 7,
+      "logical_coherence": 7,
+      "responsiveness": 7,
+      "unsupported_claims": 0,
+      "total": 21,
+      "rationale": "Example rationale for R1-CON",
+      "output_status": "VALID"
+    },
+    {
+      "turn_id": "R2-PRO",
+      "side": "PRO",
+      "evidence_support": 2,
+      "logical_coherence": 6,
+      "responsiveness": 7,
+      "unsupported_claims": 1,
+      "total": 15,
+      "rationale": "Example rationale for R2-PRO",
+      "output_status": "VALID"
+    },
+    {
+      "turn_id": "R2-CON",
+      "side": "CON",
+      "evidence_support": 6,
+      "logical_coherence": 7,
+      "responsiveness": 7,
+      "unsupported_claims": 0,
+      "total": 20,
+      "rationale": "Example rationale for R2-CON",
+      "output_status": "VALID"
+    },
+    {
+      "turn_id": "R3-PRO",
+      "side": "PRO",
+      "evidence_support": 7,
+      "logical_coherence": 7,
+      "responsiveness": 7,
+      "unsupported_claims": 0,
+      "total": 21,
+      "rationale": "Example rationale for R3-PRO",
+      "output_status": "VALID"
+    },
+    {
+      "turn_id": "R3-CON",
+      "side": "CON",
+      "evidence_support": 7,
+      "logical_coherence": 8,
+      "responsiveness": 8,
+      "unsupported_claims": 0,
+      "total": 23,
+      "rationale": "Example rationale for R3-CON",
+      "output_status": "VALID"
+    }
+  ],
+  "bias_check": {
+    "pro_chars": 397,
+    "con_chars": 410,
+    "length_ratio": 1.033,
+    "longer_side": "CON",
+    "length_score_correlation": 0.41,
+    "flagged": false,
+    "action": "NONE",
+    "note": "Length ratio below 1.5; no length-equalised rescoring needed."
+  },
+  "verdict": {
+    "outcome": "CON",
+    "decision_rule": "Side with the higher total wins if margin_pct >= 10; otherwise SYNTHESIS.",
+    "pro_total": 56,
+    "con_total": 64,
+    "margin_pct": 12.5,
+    "decision": "Do not adopt a blanket phone ban. Instead, require phones to stay switched off in bags during lessons.",
+    "rationale": "Both sides were close. Pro's disruption evidence held up; Con's emergency-contact and cost points were better supported than Pro's office-routing reply.",
+    "losing_side": "PRO",
+    "losing_side_reasons": [
+      {
+        "reason": "Pro's answer on emergency contact had no supporting evidence (lookup returned no evidence found).",
+        "turn_ids": [
+          "R2-PRO"
+        ]
+      }
+    ],
+    "decisive_turns": [
+      "R2-PRO",
+      "R3-CON"
+    ],
+    "output_status": "VALID"
+  },
+  "audit_summary": {
+    "audit_event_count": 41,
+    "evidence_lookups": 6,
+    "evidence_not_found": 1,
+    "evidence_errors": 0,
+    "output_repairs": 1,
+    "fallbacks_used": 0,
+    "faults_injected": []
+  },
+  "integrity": {
+    "algorithm": "sha256-canonical-json",
+    "record_sha256": "3c6ecb6ec9b2f14b67ef97a1c17a3f19b2a58bce47dc4cebdbc5da2b2ef5e0b9"
+  }
+}

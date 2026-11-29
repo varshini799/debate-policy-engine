@@ -1,0 +1,5 @@
+aws-cdk-lib>=2.150.0
+constructs>=10.0.0
+boto3
+jsonschema>=4.19
+pytest

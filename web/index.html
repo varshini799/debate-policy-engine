@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Debate to Decision</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#1d2430; --muted:#5d6777; --line:#dfe3ea;
+          --pro:#1f6feb; --con:#c2410c; --syn:#7c3aed; --warn:#b45309; --bad:#b91c1c; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--ink); }
+  main { max-width: 900px; margin: 0 auto; padding: 28px 16px 64px; }
+  h1 { font-size: 24px; margin: 0 0 4px; } h2 { font-size: 17px; margin: 0 0 12px; } h3 { font-size: 15px; margin: 0 0 6px; }
+  p.sub { color: var(--muted); margin: 0 0 20px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px; margin-bottom: 16px; }
+  label { display:block; font-weight:600; margin: 12px 0 4px; } label small { font-weight:400; color:var(--muted); }
+  input, textarea, select { width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:7px; font:inherit; background:#fff; }
+  textarea { min-height: 70px; resize: vertical; }
+  .row { display:grid; grid-template-columns: 1fr 2fr; gap: 12px; }
+  button { font:inherit; font-weight:600; padding:9px 16px; border-radius:7px; border:1px solid var(--ink); background:var(--ink); color:#fff; cursor:pointer; }
+  button.ghost { background:#fff; color:var(--ink); border-color:var(--line); }
+  button:disabled { opacity:.5; cursor:default; }
+  .err { color: var(--bad); white-space: pre-line; margin-top: 10px; }
+  .progress { height: 8px; background: var(--line); border-radius: 99px; overflow:hidden; margin: 10px 0 6px; }
+  .progress > div { height:100%; width:0; background: var(--ink); transition: width .4s; }
+  .muted { color: var(--muted); }
+  .verdict { border-left: 6px solid var(--ink); }
+  .verdict.PRO { border-left-color: var(--pro); } .verdict.CON { border-left-color: var(--con); } .verdict.SYNTHESIS { border-left-color: var(--syn); }
+  .big { font-size: 26px; font-weight: 700; margin: 2px 0 4px; }
+  .score { display:flex; gap: 18px; margin: 6px 0 14px; font-weight: 600; }
+  .score .pro { color: var(--pro); } .score .con { color: var(--con); }
+  .tag { display:inline-block; padding:1px 8px; border-radius:99px; font-size:12px; font-weight:600; border:1px solid currentColor; }
+  .tag.PRO { color: var(--pro); } .tag.CON { color: var(--con); }
+  .turns { display:grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+  .turn { border:1px solid var(--line); border-radius:8px; padding: 10px 12px; }
+  .turn.PRO { border-top: 3px solid var(--pro); } .turn.CON { border-top: 3px solid var(--con); }
+  .turn .text { white-space: pre-wrap; }
+  .sources { font-size: 13px; margin-top: 8px; color: var(--muted); }
+  .sources .none { color: var(--warn); font-weight: 600; }
+  pre { background:#0f1720; color:#e6edf3; padding: 12px; border-radius: 8px; overflow:auto; max-height: 520px; font-size: 12px; }
+  .toolbar { display:flex; gap:8px; flex-wrap:wrap; }
+  .hidden { display:none; }
+  @media (max-width: 700px) { .turns, .row { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Debate to Decision</h1>
+  <p class="sub">Ask a hard question. One AI argues for it, another argues against it, and an impartial judge weighs both sides and gives you a reasoned decision.</p>
+
+  <form id="f" class="card" novalidate>
+    <label for="q">Your question</label>
+    <input id="q" name="question" maxlength="300" required placeholder="Should our school ban phones in class?">
+    <label for="c">Background <small>(optional)</small></label>
+    <textarea id="c" name="context" maxlength="1500" placeholder="For example: a secondary school with students aged 11 to 16."></textarea>
+    <div class="row">
+      <div><label for="r">Rounds of debate</label>
+        <select id="r" name="rounds_requested"><option>3</option><option>4</option><option>5</option></select></div>
+      <div><label for="e">Your email <small>(we'll send you the decision)</small></label>
+        <input id="e" name="email" type="email" required placeholder="you@example.com"></div>
+    </div>
+    <div style="margin-top:16px"><button id="go" type="submit">Start the debate</button></div>
+    <div id="formErr" class="err"></div>
+  </form>
+
+  <section id="status" class="card hidden">
+    <h2 id="statusTitle">Debate in progress</h2>
+    <div id="statusText" class="muted"></div>
+    <div class="progress"><div id="bar"></div></div>
+  </section>
+
+  <section id="result" class="hidden"></section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const SIDE = { PRO: "For", CON: "Against" };
+let timer = null, current = null;
+
+// Friendly wording for the server's validation messages.
+function friendly(errors) {
+  const out = new Set();
+  for (const e of errors) {
+    if (e.startsWith("question")) out.add("Please write a question of 10 to 300 characters.");
+    else if (e.startsWith("email")) out.add("Please enter a valid email address.");
+    else if (e.startsWith("rounds")) out.add("Please choose 3, 4 or 5 rounds.");
+    else if (e.startsWith("context")) out.add("Background can be at most 1500 characters.");
+    else out.add("Something in the form isn't right. Please check it and try again.");
+  }
+  return [...out].join("\n");
+}
+
+$("f").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  $("formErr").textContent = "";
+  const body = { question: $("q").value.trim(), rounds_requested: Number($("r").value), email: $("e").value.trim() };
+  if ($("c").value.trim()) body.context = $("c").value.trim();
+  if (body.question.length < 10) { $("formErr").textContent = "Please write a question of 10 to 300 characters."; return; }
+  $("go").disabled = true;
+  try {
+    const r = await fetch("debates", { method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body) });
+    const data = await r.json();
+    if (r.status !== 202) { $("formErr").textContent = friendly(data.errors || ["?"]); $("go").disabled = false; return; }
+    follow(data.debate_id);
+  } catch (e) { $("formErr").textContent = "We couldn't reach the server. Please try again."; $("go").disabled = false; }
+});
+
+function follow(id) {
+  current = id;
+  history.replaceState(null, "", "?id=" + id);   // the link can be reopened or shared
+  $("result").classList.add("hidden");
+  $("status").classList.remove("hidden");
+  $("statusTitle").textContent = "Debate in progress";
+  poll();
+}
+
+async function poll() {
+  clearTimeout(timer);
+  try {
+    const r = await fetch("debates/" + current);
+    if (r.status === 404) { $("statusTitle").textContent = "Debate not found"; $("statusText").textContent = ""; $("go").disabled = false; return; }
+    const s = await r.json();
+    const pct = s.record ? 100 : Math.round(85 * (s.turns_done || 0) / (s.turns_total || 1)) + (s.status === "JUDGING" ? 10 : 0);
+    $("bar").style.width = pct + "%";
+    if (s.status === "FAILED") {
+      $("statusTitle").textContent = "Sorry, this debate couldn't be completed";
+      $("statusText").textContent = "Something went wrong on our side. Please try again in a few minutes.";
+      $("go").disabled = false; return;
+    }
+    if (s.record) {
+      $("status").classList.add("hidden");
+      render(s.record); $("go").disabled = false; return;
+    }
+    let msg = "Getting ready…";
+    if (s.status === "RUNNING" && s.current_turn) {
+      const side = s.current_turn.endsWith("PRO") ? "The For side is making its case" : "The Against side is responding";
+      msg = `Round ${s.current_round} of ${s.cap}: ${side}.`;
+    } else if (s.status === "JUDGING") msg = "The judge is weighing both sides…";
+    $("statusText").textContent = msg + " This usually takes a few minutes.";
+  } catch (e) { /* network blip: keep polling */ }
+  timer = setTimeout(poll, 3000);
+}
+
+function render(rec) {
+  const v = rec.verdict;
+  const title = v.outcome === "SYNTHESIS" ? "A middle way" : (v.outcome === "PRO" ? "The For side wins" : "The Against side wins");
+  const turnHtml = (t) => {
+    const items = t.evidence.flatMap(e => e.items);
+    const missed = t.evidence.some(e => e.status !== "FOUND");
+    const sources = items.length
+      ? "Sources: " + [...new Map(items.map(i => [i.evidence_id, i])).values()].map(i => esc(i.summary)).join(" · ")
+      : "";
+    return `<div class="turn ${t.side}">
+      <h3><span class="tag ${t.side}">${SIDE[t.side]}</span></h3>
+      <div class="text">${esc(t.argument.text)}</div>
+      <div class="sources">${sources}${missed && !items.length ? '<span class="none">No evidence found for this argument.</span>' : ""}</div>
+    </div>`;
+  };
+  $("result").innerHTML = `
+    <div class="card verdict ${v.outcome}">
+      <div class="muted">${esc(rec.input.question)}</div>
+      <div class="big">${title}</div>
+      <div class="score"><span class="pro">For: ${v.pro_total}</span><span class="con">Against: ${v.con_total}</span></div>
+      <p><b>Decision:</b> ${esc(v.decision)}</p>
+      <p><b>Why:</b> ${esc(v.rationale)}</p>
+      ${v.synthesis ? `<p><b>Taken from the For side:</b> ${v.synthesis.taken_from_pro.map(esc).join("; ")}<br>
+                       <b>Taken from the Against side:</b> ${v.synthesis.taken_from_con.map(esc).join("; ")}</p>` : ""}
+      <h3>Why the ${SIDE[v.losing_side]} side ${v.outcome === "SYNTHESIS" ? "was weaker" : "lost"}</h3>
+      <ul>${v.losing_side_reasons.map(r => `<li>${esc(r.reason)}</li>`).join("")}</ul>
+    </div>
+
+    <div class="card">
+      <h2>The debate</h2>
+      ${rec.rounds.map(r => `<h3>Round ${r.round_number}</h3><div class="turns">${r.turns.map(turnHtml).join("")}</div>`).join("")}
+    </div>
+
+    <div class="card">
+      <div class="toolbar">
+        <button class="ghost" id="tJson">Show decision record (JSON)</button>
+        <button class="ghost" id="tDl">Download decision record</button>
+        <button class="ghost" id="tNew">Ask another question</button>
+      </div>
+      <pre id="json" class="hidden"></pre>
+    </div>`;
+  $("result").classList.remove("hidden");
+  $("json").textContent = JSON.stringify(rec, null, 2);
+  $("tJson").onclick = () => { const h = $("json").classList.toggle("hidden");
+    $("tJson").textContent = h ? "Show decision record (JSON)" : "Hide decision record (JSON)"; };
+  $("tDl").onclick = () => { const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(rec, null, 2)], {type: "application/json"}));
+    a.download = "decision-record.json"; a.click(); };
+  $("tNew").onclick = () => { history.replaceState(null, "", location.pathname); $("result").classList.add("hidden");
+    $("q").value = ""; $("c").value = ""; window.scrollTo(0, 0); $("q").focus(); };
+}
+
+// Reopen a debate from its link (?id=...)
+const fromLink = new URLSearchParams(location.search).get("id");
+if (fromLink) follow(fromLink);
+</script>
+</body>
+</html>

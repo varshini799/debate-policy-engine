@@ -1,0 +1,838 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://debate-policy-engine.local/schemas/decision-record.schema.json",
+  "title": "DecisionRecord",
+  "description": "Auditable record of one debate: input, limits applied, every turn and evidence lookup, every score, the bias check and the judge's verdict. Emitted by emit_decision_record and validated before it is stored or emailed.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "debate_id",
+    "status",
+    "created_at",
+    "completed_at",
+    "input",
+    "limits",
+    "rounds",
+    "scores",
+    "bias_check",
+    "verdict",
+    "audit_summary",
+    "integrity"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "debate_id": {
+      "$ref": "#/$defs/uuid"
+    },
+    "status": {
+      "description": "COMPLETED = no faults. DEGRADED = finished, but at least one lookup failed, output needed repair or a fallback was used (see audit_summary).",
+      "enum": [
+        "COMPLETED",
+        "DEGRADED"
+      ]
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "completed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "input": {
+      "$ref": "#/$defs/debateInput"
+    },
+    "limits": {
+      "description": "The resource caps in force for this run, copied from config so the record proves which limits applied.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_rounds",
+        "rounds_executed",
+        "turns_per_round",
+        "max_evidence_lookups_per_turn",
+        "max_evidence_lookups_total",
+        "max_model_calls_per_turn",
+        "max_output_tokens_per_turn",
+        "max_argument_chars",
+        "model_id",
+        "region",
+        "temperature"
+      ],
+      "properties": {
+        "max_rounds": {
+          "type": "integer",
+          "minimum": 3,
+          "maximum": 5
+        },
+        "rounds_executed": {
+          "type": "integer",
+          "minimum": 3,
+          "maximum": 5
+        },
+        "turns_per_round": {
+          "const": 2
+        },
+        "max_evidence_lookups_per_turn": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "max_evidence_lookups_total": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 30
+        },
+        "max_model_calls_per_turn": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "max_output_tokens_per_turn": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 1500
+        },
+        "max_argument_chars": {
+          "type": "integer",
+          "minimum": 200,
+          "maximum": 4000
+        },
+        "model_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "region": {
+          "type": "string",
+          "minLength": 1
+        },
+        "temperature": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "rounds": {
+      "description": "The full argument chain in order. Length must equal limits.rounds_executed (checked in code; JSON Schema cannot compare two fields).",
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 5,
+      "items": {
+        "$ref": "#/$defs/round"
+      }
+    },
+    "scores": {
+      "description": "One score per turn: rounds_executed x 2 entries.",
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 10,
+      "items": {
+        "$ref": "#/$defs/argumentScore"
+      }
+    },
+    "bias_check": {
+      "$ref": "#/$defs/biasCheck"
+    },
+    "verdict": {
+      "$ref": "#/$defs/verdict"
+    },
+    "audit_summary": {
+      "description": "Counts over the audit log. The log itself is stored as AUDIT# items in DynamoDB under the same debate_id.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "audit_event_count",
+        "evidence_lookups",
+        "evidence_not_found",
+        "evidence_errors",
+        "output_repairs",
+        "fallbacks_used",
+        "faults_injected"
+      ],
+      "properties": {
+        "audit_event_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "evidence_lookups": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "evidence_not_found": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "evidence_errors": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "output_repairs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "fallbacks_used": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "faults_injected": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/faultPoint"
+          }
+        }
+      }
+    },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "algorithm",
+        "record_sha256"
+      ],
+      "properties": {
+        "algorithm": {
+          "const": "sha256-canonical-json"
+        },
+        "record_sha256": {
+          "description": "SHA-256 of the record serialised with sorted keys and no whitespace, with the integrity field removed. Lets a reader detect later edits.",
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "uuid": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "side": {
+      "enum": [
+        "PRO",
+        "CON"
+      ]
+    },
+    "turnId": {
+      "description": "R<round>-<side>, e.g. R2-CON.",
+      "type": "string",
+      "pattern": "^R[1-5]-(PRO|CON)$"
+    },
+    "faultPoint": {
+      "enum": [
+        "lookup_evidence",
+        "agent_output",
+        "score_argument",
+        "judge_output",
+        "transient_error",
+        "ses_email"
+      ]
+    },
+    "debateInput": {
+      "description": "What the user submitted, after validation and trimming. Also used by the API to validate POST /debates.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "question",
+        "rounds_requested",
+        "email"
+      ],
+      "properties": {
+        "question": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 300,
+          "pattern": "\\S"
+        },
+        "context": {
+          "type": "string",
+          "maxLength": 1500
+        },
+        "rounds_requested": {
+          "type": "integer",
+          "minimum": 3,
+          "maximum": 5
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254
+        },
+        "fault_injection": {
+          "description": "Demo and chaos testing only. Ignored unless the stack is deployed with FAULTS_ENABLED=true.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/faultPoint"
+          }
+        }
+      }
+    },
+    "evidenceResult": {
+      "description": "Output of lookup_evidence. A failure is a normal result with status NO_EVIDENCE_FOUND or LOOKUP_ERROR, never an exception.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "lookup_id",
+        "claim",
+        "status",
+        "items"
+      ],
+      "properties": {
+        "lookup_id": {
+          "type": "string",
+          "pattern": "^R[1-5]-(PRO|CON)-L[0-9]{1,2}$"
+        },
+        "claim": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "status": {
+          "enum": [
+            "FOUND",
+            "NO_EVIDENCE_FOUND",
+            "LOOKUP_ERROR",
+            "LOOKUP_LIMIT_REACHED"
+          ]
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "items": {
+          "type": "array",
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "evidence_id",
+              "summary",
+              "source",
+              "stance"
+            ],
+            "properties": {
+              "evidence_id": {
+                "type": "string",
+                "pattern": "^EV-[0-9]{3}$"
+              },
+              "summary": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400
+              },
+              "source": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "stance": {
+                "enum": [
+                  "supports",
+                  "opposes",
+                  "neutral"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "argument": {
+      "description": "What an agent submits through its submit_argument tool. Validated; one repair attempt on failure.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "position",
+        "claims",
+        "text"
+      ],
+      "properties": {
+        "position": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "critique_of": {
+          "description": "Opponent turn this argument answers. Null only for R1-PRO.",
+          "oneOf": [
+            {
+              "$ref": "#/$defs/turnId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "critique_points": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          }
+        },
+        "claims": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "claim",
+              "evidence_ids"
+            ],
+            "properties": {
+              "claim": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300
+              },
+              "evidence_ids": {
+                "description": "Must reference items returned by this turn's lookups (checked in code). Empty means unsupported.",
+                "type": "array",
+                "maxItems": 3,
+                "items": {
+                  "type": "string",
+                  "pattern": "^EV-[0-9]{3}$"
+                }
+              }
+            }
+          }
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        }
+      }
+    },
+    "turn": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "turn_id",
+        "side",
+        "argument",
+        "char_count",
+        "truncated",
+        "evidence",
+        "output_status",
+        "model_calls",
+        "started_at",
+        "ended_at"
+      ],
+      "properties": {
+        "turn_id": {
+          "$ref": "#/$defs/turnId"
+        },
+        "side": {
+          "$ref": "#/$defs/side"
+        },
+        "argument": {
+          "$ref": "#/$defs/argument"
+        },
+        "char_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "truncated": {
+          "description": "True if text was cut to max_argument_chars.",
+          "type": "boolean"
+        },
+        "evidence": {
+          "type": "array",
+          "maxItems": 3,
+          "items": {
+            "$ref": "#/$defs/evidenceResult"
+          }
+        },
+        "output_status": {
+          "description": "VALID = first output passed the schema. REPAIRED = passed after one repair prompt. FALLBACK = still invalid, so a placeholder argument was recorded and scored 0.",
+          "enum": [
+            "VALID",
+            "REPAIRED",
+            "FALLBACK"
+          ]
+        },
+        "model_calls": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "started_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "ended_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "round": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "round_number",
+        "turns"
+      ],
+      "properties": {
+        "round_number": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "turns": {
+          "description": "Exactly one PRO turn followed by one CON turn.",
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "prefixItems": [
+            {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/turn"
+                },
+                {
+                  "properties": {
+                    "side": {
+                      "const": "PRO"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/turn"
+                },
+                {
+                  "properties": {
+                    "side": {
+                      "const": "CON"
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "items": false
+        }
+      }
+    },
+    "argumentScore": {
+      "description": "Output of score_argument. The judge scores each turn separately, with the side hidden, on a rubric that excludes length.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "turn_id",
+        "side",
+        "evidence_support",
+        "logical_coherence",
+        "responsiveness",
+        "unsupported_claims",
+        "total",
+        "rationale",
+        "output_status"
+      ],
+      "properties": {
+        "turn_id": {
+          "$ref": "#/$defs/turnId"
+        },
+        "side": {
+          "$ref": "#/$defs/side"
+        },
+        "evidence_support": {
+          "description": "0-10: claims backed by cited evidence that really supports them.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "logical_coherence": {
+          "description": "0-10: reasoning follows from the claims.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "responsiveness": {
+          "description": "0-10: engages the opponent's strongest point (R1-PRO is scored on framing).",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "unsupported_claims": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        },
+        "total": {
+          "description": "evidence_support + logical_coherence + responsiveness, computed in code.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 30
+        },
+        "rationale": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "output_status": {
+          "enum": [
+            "VALID",
+            "REPAIRED",
+            "FALLBACK"
+          ]
+        }
+      }
+    },
+    "biasCheck": {
+      "description": "Deterministic length-bias guard computed in code after scoring.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pro_chars",
+        "con_chars",
+        "length_ratio",
+        "longer_side",
+        "length_score_correlation",
+        "flagged",
+        "action",
+        "note"
+      ],
+      "properties": {
+        "pro_chars": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "con_chars": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "length_ratio": {
+          "description": "Longer side's chars / shorter side's chars.",
+          "type": "number",
+          "minimum": 1
+        },
+        "longer_side": {
+          "enum": [
+            "PRO",
+            "CON",
+            "EQUAL"
+          ]
+        },
+        "length_score_correlation": {
+          "description": "Pearson r between per-turn char_count and total. Null if undefined (all lengths or scores equal).",
+          "oneOf": [
+            {
+              "type": "number",
+              "minimum": -1,
+              "maximum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "flagged": {
+          "description": "True when the longer side leads AND length_ratio >= 1.5 AND correlation >= 0.7.",
+          "type": "boolean"
+        },
+        "action": {
+          "description": "NONE if not flagged. RESCORED_EQUAL_LENGTH: the longer side's turns were cut to the shorter side's median length and rescored; the verdict uses the rescored totals.",
+          "enum": [
+            "NONE",
+            "RESCORED_EQUAL_LENGTH"
+          ]
+        },
+        "rescored_totals": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "pro_total",
+            "con_total",
+            "winner_changed"
+          ],
+          "properties": {
+            "pro_total": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "con_total": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "winner_changed": {
+              "type": "boolean"
+            }
+          }
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        }
+      }
+    },
+    "verdict": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "outcome",
+        "decision_rule",
+        "pro_total",
+        "con_total",
+        "margin_pct",
+        "decision",
+        "rationale",
+        "losing_side",
+        "losing_side_reasons",
+        "decisive_turns",
+        "output_status"
+      ],
+      "properties": {
+        "outcome": {
+          "enum": [
+            "PRO",
+            "CON",
+            "SYNTHESIS"
+          ]
+        },
+        "decision_rule": {
+          "description": "The deterministic rule that picked the outcome from the totals.",
+          "const": "Side with the higher total wins if margin_pct >= 10; otherwise SYNTHESIS."
+        },
+        "pro_total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "con_total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "margin_pct": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "decision": {
+          "description": "The recommendation in plain words.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "rationale": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1500
+        },
+        "losing_side": {
+          "description": "The lower-scoring side. For SYNTHESIS, the side whose position was changed more.",
+          "$ref": "#/$defs/side"
+        },
+        "losing_side_reasons": {
+          "description": "Why the losing side lost. Each reason cites the turns it refers to.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "reason",
+              "turn_ids"
+            ],
+            "properties": {
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400
+              },
+              "turn_ids": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/$defs/turnId"
+                }
+              }
+            }
+          }
+        },
+        "synthesis": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "recommendation",
+            "taken_from_pro",
+            "taken_from_con"
+          ],
+          "properties": {
+            "recommendation": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 800
+            },
+            "taken_from_pro": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "taken_from_con": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "maxLength": 300
+              }
+            }
+          }
+        },
+        "decisive_turns": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "items": {
+            "$ref": "#/$defs/turnId"
+          }
+        },
+        "output_status": {
+          "description": "FALLBACK = the judge's text could not be repaired; rationale and reasons were generated from scores by code.",
+          "enum": [
+            "VALID",
+            "REPAIRED",
+            "FALLBACK"
+          ]
+        }
+      },
+      "if": {
+        "properties": {
+          "outcome": {
+            "const": "SYNTHESIS"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "synthesis"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "synthesis"
+          ]
+        }
+      }
+    }
+  }
+}
