@@ -1,8 +1,8 @@
 # Architecture
 
-![AWS architecture](architecture.png)
+![AWS architecture](architecture.svg)
 
-*(Vector version: [architecture.svg](architecture.svg).)*
+
 
 ## 1. The idea in one sentence
 

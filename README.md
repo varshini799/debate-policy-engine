@@ -11,7 +11,7 @@ You type a contested question. A **Pro** agent and a **Con** agent debate it for
 
 ## Architecture
 
-![AWS architecture](docs/architecture.png)
+![AWS architecture](docs/architecture.svg)
 
 | Step | What happens |
 |------|-------------|

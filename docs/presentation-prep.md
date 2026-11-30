@@ -37,7 +37,7 @@ cd ~/Documents/miniproject/debate-policy-engine
 6. IAM → Roles → `…ProFnServiceRole…`.
 7. Gmail (the record emails).
 8. VS Code with the repo.
-9. [docs/architecture.png](architecture.png) for the architecture slide.
+9. [docs/architecture.svg](architecture.svg) for the architecture slide.
 
 **Suggested order (about 15 minutes):** opening (1) → architecture (2) → Gate 1 (3) → Gate 2 (2) → Part B evidence (4) → bonus (1) → hardest/faked/auditable (2) → questions.
 
@@ -51,7 +51,7 @@ cd ~/Documents/miniproject/debate-policy-engine
 
 🗣 **"My main design principle: the AI argues and explains, but code decides when to stop and who wins."**
 
-▶ Show [architecture.png](architecture.png) and walk it left to right (section A4 below has the words).
+▶ Show [architecture.svg](architecture.svg) and walk it left to right (section A4 below has the words).
 
 ---
 
