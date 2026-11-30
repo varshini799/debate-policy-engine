@@ -16,7 +16,7 @@ You type a contested question. A **Pro** agent and a **Con** agent debate it for
 
 | Step | What happens |
 |------|-------------|
-| 1 | The page sends `POST /debates`. **ApiFn** runs the input guardrails, stores the debate (QUEUED) and starts a **Step Functions** execution named after the debate id, then returns `202`. |
+| 1 | The page (just a question and an email; it runs 3 rounds) sends `POST /debates`. **ApiFn** runs the input guardrails, stores the debate (QUEUED) and starts a **Step Functions** execution named after the debate id, then returns `202`. |
 | 2 | The page polls `GET /debates/{id}` every 3 s and shows progress. |
 | 3 | Step Functions loops **ProTurn → ConTurn → RoundCheck** (`round ≤ cap AND round ≤ 5`). Each turn is a bounded tool-use loop on Bedrock: max 2 evidence lookups, 4 model calls, 1 repair. |
 | 4 | **ScoreRounds** (side-blind) → **BiasCheck** (length guard) → **Verdict**: the rule picks the outcome and the Judge explains it. |

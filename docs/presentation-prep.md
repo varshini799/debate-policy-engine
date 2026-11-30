@@ -83,7 +83,7 @@ cd ~/Documents/miniproject/debate-policy-engine
 .venv/bin/python scripts/demo.py validate good.json     # VALID
 ```
 ▶ Then the broken copy: `.venv/bin/python scripts/demo.py validate bad.json` → **INVALID**, with the reasons listed (extra field, verdict breaks the rule, no reasons for the loser…).
-▶ Or download the record from the page, change one character, and run it again → **INVALID: integrity hash does not match**.
+▶ Or copy `good.json`, change one character, and validate the copy → **INVALID: integrity hash does not match**.
 
 🗣 **"So Gate 2 is proven by a runnable test and by a live validation."**
 

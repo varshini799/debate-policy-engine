@@ -161,7 +161,7 @@ Every limit: rounds (hard max 5), 2 turns per round, 2/12 lookups, 4 model calls
   - At least one losing-side reason.
   - A synthesis block only for SYNTHESIS.
 - `evidence_corpus.json`: 40 mock facts.
-- `index.html`: the user page (form, plain-language progress, decision, debate, JSON toggle). No backend details.
+- `index.html`: the user page. Just a question and an email; progress in one plain sentence; the result shows the outcome, scores, decision, why, and why the weaker side lost, plus a "Show decision record (JSON)" toggle. The page always runs 3 rounds (the API accepts 3–5). No backend details.
 
 ---
 
