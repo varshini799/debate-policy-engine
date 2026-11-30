@@ -1,15 +1,50 @@
-"""One stack: DynamoDB, 7 Lambdas, Step Functions, HTTP API, SES permissions, IAM, CloudWatch."""
+"""One stack: DynamoDB, 7 Lambdas, Step Functions, HTTP API, SES permissions, IAM, CloudWatch.
+
+build_lambda_bundle()  copies lambda/ + jsonschema (Linux wheels, no Docker) into build/lambda
+DebateStack            every AWS resource
+"""
 import json
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 
-from aws_cdk import (CfnOutput, Duration, RemovalPolicy, Stack, aws_apigatewayv2 as apigw,
-                     aws_apigatewayv2_integrations as integ, aws_cloudwatch as cw, aws_dynamodb as ddb,
-                     aws_iam as iam, aws_lambda as _lambda, aws_logs as logs, aws_stepfunctions as sfn)
+from aws_cdk import CfnOutput, Duration, RemovalPolicy, Stack
+from aws_cdk import aws_apigatewayv2 as apigw
+from aws_cdk import aws_apigatewayv2_integrations as integ
+from aws_cdk import aws_cloudwatch as cw
+from aws_cdk import aws_dynamodb as ddb
+from aws_cdk import aws_iam as iam
+from aws_cdk import aws_lambda as _lambda
+from aws_cdk import aws_logs as logs
+from aws_cdk import aws_stepfunctions as sfn
 from constructs import Construct
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))  # to import debate.asl / config
-from debate import asl, config  # noqa: E402
+ROOT = Path(__file__).resolve().parent.parent
+LAMBDA_DIR = ROOT / "lambda"
+sys.path.insert(0, str(LAMBDA_DIR))   # the stack reuses the Lambda's own workflow + config
+import config  # noqa: E402
+import workflow  # noqa: E402
+
+# typing-extensions is listed explicitly: pip evaluates the "python_version < 3.13" marker against the
+# LOCAL interpreter, not Lambda's 3.12, so it would otherwise be left out and the Lambda fails on import.
+LAMBDA_DEPS = ["jsonschema==4.23.0", "typing-extensions>=4.12"]
+
+
+def build_lambda_bundle() -> str:
+    """lambda/* + dependencies -> build/lambda (what every function runs). Returns the folder."""
+    deps, out = ROOT / "build" / "deps", ROOT / "build" / "lambda"
+    stamp = deps / ".done"
+    if not stamp.exists() or stamp.read_text() != " ".join(LAMBDA_DEPS):
+        shutil.rmtree(deps, ignore_errors=True)
+        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--target", str(deps),
+                        "--platform", "manylinux2014_x86_64", "--implementation", "cp", "--python-version", "3.12",
+                        "--only-binary=:all:", "--upgrade", *LAMBDA_DEPS], check=True)
+        stamp.write_text(" ".join(LAMBDA_DEPS))
+    shutil.rmtree(out, ignore_errors=True)
+    shutil.copytree(deps, out, ignore=shutil.ignore_patterns(".done", "*.dist-info", "__pycache__"))
+    shutil.copytree(LAMBDA_DIR, out, dirs_exist_ok=True, ignore=shutil.ignore_patterns("__pycache__"))
+    return str(out)
 
 MODEL_ID = config.MODEL_ID
 FM_REGIONS = ["us-east-1", "us-east-2", "us-west-2"]  # where the us. inference profile routes
@@ -36,7 +71,7 @@ class DebateStack(Stack):
             lg = logs.LogGroup(self, f"{name}Logs", retention=logs.RetentionDays.TWO_WEEKS,
                                removal_policy=RemovalPolicy.DESTROY)
             f = _lambda.Function(self, name, runtime=_lambda.Runtime.PYTHON_3_12, code=code,
-                                 handler=f"debate.handlers.{handler}", timeout=Duration.seconds(timeout),
+                                 handler=f"handler.{handler}", timeout=Duration.seconds(timeout),
                                  memory_size=memory, environment=env | (extra_env or {}), log_group=lg)
             table.grant_read_write_data(f)
             return f
@@ -67,7 +102,7 @@ class DebateStack(Stack):
                                 removal_policy=RemovalPolicy.DESTROY)
         sm = sfn.StateMachine(
             self, "DebateStateMachine",
-            definition_body=sfn.DefinitionBody.from_string(json.dumps(asl.definition())),
+            definition_body=sfn.DefinitionBody.from_string(json.dumps(workflow.definition())),
             definition_substitutions={k: f.function_arn for k, f in fns.items()},
             logs=sfn.LogOptions(destination=sm_logs, level=sfn.LogLevel.ALL, include_execution_data=False),
             tracing_enabled=True)

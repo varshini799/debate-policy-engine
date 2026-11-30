@@ -3,15 +3,16 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT / "lambda"))
 sys.path.insert(0, str(ROOT / "tests"))
 os.environ.setdefault("FAULTS_ENABLED", "true")
 os.environ.setdefault("AWS_DEFAULT_REGION", "us-east-1")
 
 import pytest  # noqa: E402
-
-from harness import run_debate  # noqa: E402
-from fakes import FakeLLM  # noqa: E402
+from fakes import (
+    FakeLLM,  # noqa: E402
+    run_debate,  # noqa: E402
+)
 
 QUESTION = "Should our school ban phones in class?"
 

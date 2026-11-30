@@ -14,9 +14,12 @@ import re
 import uuid
 from pathlib import Path
 
-from . import agents, config, judge, record, schema
-from .llm import PermanentError, TransientError, default_llm
-from .store import default_store, now_iso
+import agent
+import config
+import guardrails
+import judge
+from db import default_store, now_iso
+from llm import PermanentError, TransientError, default_llm
 
 # Overridable for tests / local runs
 STORE = None
@@ -57,32 +60,6 @@ def _resp(code, body, ctype="application/json"):
             "body": body if isinstance(body, str) else json.dumps(body, ensure_ascii=False)}
 
 
-def validate_input(body) -> tuple[dict | None, list[str]]:
-    """Input guardrail. Returns (clean_input, errors)."""
-    if not isinstance(body, dict):
-        return None, ["body must be a JSON object"]
-    clean = {}
-    for k, v in body.items():
-        if isinstance(v, str):
-            v = re.sub(r"\s+", " ", v).strip()
-            if k == "context" and not v:
-                continue
-        clean[k] = v
-    if "rounds_requested" in clean and isinstance(clean["rounds_requested"], str) and clean["rounds_requested"].isdigit():
-        clean["rounds_requested"] = int(clean["rounds_requested"])
-    if isinstance(clean.get("email"), str):
-        clean["email"] = clean["email"].lower()
-    errors = schema.validate(clean, "debateInput")
-    q = clean.get("question")
-    if isinstance(q, str) and len(re.findall(r"[A-Za-z]", q)) < 5:
-        errors.append("question: must contain words")
-    if isinstance(clean.get("email"), str) and not re.fullmatch(r"[^@\s]+@[^@\s]+\.[a-z]{2,}", clean["email"]):
-        errors.append("email: not a valid address")
-    if clean.get("fault_injection") and not config.faults_enabled():
-        clean.pop("fault_injection")  # silently ignored unless the stack enables faults
-    return (None, errors) if errors else (clean, [])
-
-
 def _start_execution(debate_id, cap, starter=None):
     if starter:
         return starter(debate_id, cap)
@@ -93,7 +70,7 @@ def _start_execution(debate_id, cap, starter=None):
 
 
 def create_debate(body, starter=None) -> tuple[int, dict]:
-    clean, errors = validate_input(body)
+    clean, errors, secrets = guardrails.validate_input(body)   # INPUT GUARDRAIL
     if errors:
         return 400, {"errors": errors}
     debate_id = str(uuid.uuid4())
@@ -102,6 +79,8 @@ def create_debate(body, starter=None) -> tuple[int, dict]:
                   created_at=now_iso(), email_status="PENDING", current_round=0)
     s.audit(debate_id, "start", "API", "DEBATE_CREATED",
             {"rounds_requested": clean["rounds_requested"], "faults": clean.get("fault_injection", [])})
+    if secrets:
+        s.audit(debate_id, "start", "API", "SECRETS_REDACTED", {"field": "input", "count": secrets})
     _start_execution(debate_id, clean["rounds_requested"], starter)
     return 202, {"debate_id": debate_id, "status_url": f"/debates/{debate_id}"}
 
@@ -145,7 +124,7 @@ def api_handler(event, context=None):
                 rec = store().get(debate_id, "RECORD")
                 if not rec:
                     return _resp(404, {"error": "no record yet"})
-                return _resp(200, schema.validate_record(rec) | {"schema_version": rec.get("schema_version")})
+                return _resp(200, guardrails.validate_record(rec) | {"schema_version": rec.get("schema_version")})
             return _resp(*debate_status(debate_id))
         return _resp(404, {"error": "not found"})
     except Exception as e:  # no unlogged crash
@@ -154,11 +133,7 @@ def api_handler(event, context=None):
 
 
 def _index_html():
-    here = Path(__file__).resolve().parent
-    for p in (here / "web" / "index.html", here.parent.parent / "web" / "index.html"):
-        if p.exists():
-            return p.read_text()
-    return "<h1>index.html missing</h1>"
+    return (Path(__file__).resolve().parent / "index.html").read_text()
 
 
 # ------------------------------------------------------------------ Step Functions tasks
@@ -173,7 +148,7 @@ def _turn(event, side):
         s.audit(debate_id, "turn", side, "FAULT_INJECTED", {"fault": "transient_error", "turn_id": "R1-PRO",
                                                              "expect": "Step Functions Retry"})
         raise TransientError("injected transient fault")
-    t = agents.run_turn(debate_id, round_no, side, s, llm(), faults)
+    t = agent.run_turn(debate_id, round_no, side, s, llm(), faults)
     return {"turn_id": t["turn_id"], "output_status": t["output_status"]}
 
 
@@ -202,7 +177,7 @@ def judge_handler(event, context=None):
 
 
 def emit_handler(event, context=None):
-    rec = record.emit_decision_record(event["debate_id"], store())
+    rec = judge.emit_decision_record(event["debate_id"], store())
     a = rec["audit_summary"]
     _metric(DebatesCompleted=1, RoundsExecuted=len(rec["rounds"]),
             RoundCapExceeded=int(len(rec["rounds"]) > rec["limits"]["max_rounds"]),
@@ -234,10 +209,11 @@ def notify_handler(event, context=None):
 
 
 def send_email(sender, rec):
-    import boto3
     from email.mime.application import MIMEApplication
     from email.mime.multipart import MIMEMultipart
     from email.mime.text import MIMEText
+
+    import boto3
     v = rec["verdict"]
     msg = MIMEMultipart()
     msg["Subject"] = f"Decision record: {v['outcome']} | {rec['input']['question'][:70]}"
@@ -263,7 +239,8 @@ def mark_failed_handler(event, context=None):
     debate_id = event["debate_id"]
     err = event.get("error") or {}
     s = store()
-    info = {"error": str(err.get("Error", "Unknown"))[:200], "cause": str(err.get("Cause", ""))[:1000]}
+    info = {"error": str(err.get("Error", "Unknown"))[:200],
+            "cause": guardrails.redact_secrets(str(err.get("Cause", ""))[:1000])[0]}   # never log a secret
     s.update_meta(debate_id, status="FAILED", error=info, completed_at=now_iso())
     s.audit(debate_id, "mark_failed", "STEP_FUNCTIONS", "DEBATE_FAILED", info)
     _metric(DebatesFailed=1)

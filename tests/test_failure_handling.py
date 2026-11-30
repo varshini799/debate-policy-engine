@@ -1,9 +1,16 @@
-"""GATE 1 / R2: failed lookups degrade to "no evidence found", malformed output is repaired or
-replaced by a logged fallback, the judge explains why the loser lost, and nothing crashes unlogged."""
+"""GATE 1 / R2 / R4: failures degrade safely, malformed output is repaired or replaced, every limit binds.
+"""
+
+
+import config
+import guardrails
 import pytest
+import tools
+from fakes import FakeLLM
 
-from debate import evidence, schema
-
+# ==================================================================
+# Failure handling (Gate 1, R2, chaos)
+# ==================================================================
 
 def events(out):
     return [e["event"] for e in out["audit"]]
@@ -12,7 +19,7 @@ def events(out):
 def test_failed_lookup_yields_no_evidence_found_not_a_crash(run):
     out, ex = run(faults=["lookup_evidence"])
     rec = out["record"]
-    assert rec and schema.validate_record(rec)["valid"]
+    assert rec and guardrails.validate_record(rec)["valid"]
     lookups = [e for r in rec["rounds"] for t in r["turns"] for e in t["evidence"]]
     assert lookups and all(e["status"] == "LOOKUP_ERROR" for e in lookups)
     assert all("no evidence found" in e["message"] for e in lookups)
@@ -24,14 +31,14 @@ def test_failed_lookup_yields_no_evidence_found_not_a_crash(run):
 def test_lookup_never_raises_even_if_the_corpus_breaks(monkeypatch):
     def boom(*a, **k):
         raise OSError("disk gone")
-    monkeypatch.setattr(evidence, "search", boom)
-    r = evidence.lookup_evidence("phones", "R1-PRO-L1", turn_count=0, debate_count=0)
+    monkeypatch.setattr(tools, "search", boom)
+    r = tools.lookup_evidence("phones", "R1-PRO-L1", turn_count=0, debate_count=0)
     assert r["status"] == "LOOKUP_ERROR" and r["message"].startswith("no evidence found") and r["items"] == []
-    assert schema.validate(r, "evidenceResult") == []
+    assert guardrails.validate(r, "evidenceResult") == []
 
 
 def test_unmatched_claim_returns_no_evidence_found():
-    r = evidence.lookup_evidence("zebra migration quantum", "R1-PRO-L1", turn_count=0, debate_count=0)
+    r = tools.lookup_evidence("zebra migration quantum", "R1-PRO-L1", turn_count=0, debate_count=0)
     assert r["status"] == "NO_EVIDENCE_FOUND" and r["message"] == "no evidence found"
 
 
@@ -40,7 +47,7 @@ def test_malformed_agent_output_is_repaired(run):
     t = out["record"]["rounds"][0]["turns"][0]
     assert t["turn_id"] == "R1-PRO" and t["output_status"] == "REPAIRED"
     assert "OUTPUT_INVALID" in events(out) and out["record"]["audit_summary"]["output_repairs"] >= 1
-    assert schema.validate_record(out["record"])["valid"]
+    assert guardrails.validate_record(out["record"])["valid"]
 
 
 def test_output_still_invalid_after_repair_uses_logged_fallback(run):
@@ -51,7 +58,7 @@ def test_output_still_invalid_after_repair_uses_logged_fallback(run):
     assert all(t["output_status"] == "FALLBACK" for t in con)
     assert all(s["total"] == 0 for s in rec["scores"] if s["side"] == "CON")
     assert rec["verdict"]["outcome"] == "PRO" and "FALLBACK_USED" in events(out)
-    assert schema.validate_record(rec)["valid"]
+    assert guardrails.validate_record(rec)["valid"]
 
 
 def test_invented_evidence_ids_are_rejected(run):
@@ -74,7 +81,7 @@ def test_judge_output_unrepairable_falls_back_but_still_explains_the_loser(run):
     assert v["output_status"] == "FALLBACK"
     assert v["losing_side_reasons"] and all(r["turn_ids"] for r in v["losing_side_reasons"])
     assert all(r["turn_ids"][0].endswith(v["losing_side"]) for r in v["losing_side_reasons"])
-    assert schema.validate_record(out["record"])["valid"]
+    assert guardrails.validate_record(out["record"])["valid"]
 
 
 def test_judge_explains_why_the_losing_side_lost(run):
@@ -105,15 +112,15 @@ def test_email_failure_does_not_fail_the_debate(run):
 
 def test_invalid_final_record_is_never_stored(run, monkeypatch):
     """If assembly produced a record that fails validation, the debate FAILS (logged), no RECORD."""
-    from debate import record
-    real = record.assemble
+    import judge
+    real = judge.assemble
 
     def broken(debate_id, store):
         r = real(debate_id, store)
         r["verdict"]["pro_total"] += 50  # verdict no longer matches the scores
-        r["integrity"]["record_sha256"] = schema.canonical_hash(r)
+        r["integrity"]["record_sha256"] = guardrails.canonical_hash(r)
         return r
-    monkeypatch.setattr(record, "assemble", broken)
+    monkeypatch.setattr(judge, "assemble", broken)
     out, ex = run()
     assert out["record"] is None and out["meta"]["status"] == "FAILED"
     assert "RECORD_INVALID" in events(out) and "DEBATE_FAILED" in events(out)
@@ -133,21 +140,21 @@ def test_chaos_invariant_holds_under_every_fault(run, fault):
     """Bonus (chaos): with a fault injected at each step the record still validates and has exactly N rounds."""
     out, _ = run(rounds=3, faults=[fault])
     rec = out["record"]
-    assert rec and schema.validate_record(rec)["valid"] and len(rec["rounds"]) == 3
+    assert rec and guardrails.validate_record(rec)["valid"] and len(rec["rounds"]) == 3
     assert rec["audit_summary"]["faults_injected"] == [fault] and rec["status"] == "DEGRADED"
 
 
 def test_all_faults_at_once(run):
     out, _ = run(rounds=3, faults=["lookup_evidence", "agent_output", "score_argument", "judge_output",
                                    "transient_error"])
-    assert out["record"] and schema.validate_record(out["record"])["valid"]
+    assert out["record"] and guardrails.validate_record(out["record"])["valid"]
 
 
 
 def test_agent_may_recite_its_own_earlier_evidence_but_not_the_opponents(run):
     """PRO finds EV-001 in round 1 only, then re-cites it later: VALID.
     CON never looks it up but cites EV-001 anyway: rejected (repair, then FALLBACK)."""
-    from debate import schema
+    import guardrails
     from fakes import FakeLLM
 
     class Recite(FakeLLM):
@@ -167,4 +174,51 @@ def test_agent_may_recite_its_own_earlier_evidence_but_not_the_opponents(run):
     assert all(turns[f"R{n}-PRO"]["output_status"] == "VALID" for n in (1, 2, 3))
     assert turns["R3-PRO"]["argument"]["claims"][0]["evidence_ids"] == ["EV-001"]
     assert all(turns[f"R{n}-CON"]["output_status"] == "FALLBACK" for n in (1, 2, 3))
-    assert schema.validate_record(rec)["valid"]
+    assert guardrails.validate_record(rec)["valid"]
+
+
+# ==================================================================
+# Resource limits (R4)
+# ==================================================================
+
+def turns(rec):
+    return [t for r in rec["rounds"] for t in r["turns"]]
+
+
+def test_per_turn_lookup_and_model_call_caps(run):
+    out, _ = run(llm=FakeLLM(never_submit={"PRO"}))
+    for t in turns(out["record"]):
+        real = [e for e in t["evidence"] if e["status"] != "LOOKUP_LIMIT_REACHED"]
+        assert len(real) <= config.MAX_LOOKUPS_PER_TURN
+        assert t["model_calls"] <= config.MAX_MODEL_CALLS_PER_TURN
+    pro = [t for t in turns(out["record"]) if t["side"] == "PRO"]
+    assert all(t["model_calls"] == config.MAX_MODEL_CALLS_PER_TURN for t in pro)  # forced to submit on call 4
+    assert all(any(e["status"] == "LOOKUP_LIMIT_REACHED" for e in t["evidence"]) for t in pro)
+    assert all(t["output_status"] == "VALID" for t in pro)
+
+
+def test_debate_wide_lookup_cap(run):
+    out, _ = run(rounds=5, llm=FakeLLM(never_submit={"PRO", "CON"}))
+    real = [e for t in turns(out["record"]) for e in t["evidence"] if e["status"] != "LOOKUP_LIMIT_REACHED"]
+    assert len(real) == config.MAX_LOOKUPS_TOTAL  # 10 turns x 2 would be 20
+    late = turns(out["record"])[-1]["evidence"]
+    assert late and late[0]["status"] == "LOOKUP_LIMIT_REACHED" and "per-debate" in late[0]["message"]
+
+
+def test_long_arguments_are_truncated(run):
+    out, _ = run(llm=FakeLLM(text_len={"PRO": 9000}))
+    for t in turns(out["record"]):
+        assert t["char_count"] <= config.MAX_ARGUMENT_CHARS
+        if t["side"] == "PRO":
+            assert t["truncated"]
+
+
+def test_text_only_reply_is_forced_back_to_the_tool(run):
+    out, _ = run(llm=FakeLLM(no_tool={"CON"}))
+    con = [t for t in turns(out["record"]) if t["side"] == "CON"]
+    assert all(t["output_status"] == "VALID" and t["model_calls"] == config.MAX_MODEL_CALLS_PER_TURN for t in con)
+
+
+def test_limits_are_recorded(run):
+    lim = run(rounds=4)[0]["record"]["limits"]
+    assert lim == config.limits_for(4)

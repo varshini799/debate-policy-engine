@@ -1,11 +1,17 @@
-"""Scripted stand-in for Bedrock. Deterministic and stateless per call, so it is thread-safe.
+"""Test doubles: everything the tests swap in place of AWS.
 
-Advocates: 1st call -> lookup_evidence; next call -> submit_argument citing what came back.
-Judge score: rubric computed from the scoring message (or a custom scorer).
-Judge verdict: cites turn ids found in the message.
+FakeLLM       scripted stand-in for Bedrock (deterministic, thread-safe). It can be told to misbehave:
+              never_submit, bad_output, no_tool, invent_evidence, text_len, length_scorer ...
+run_debate()  runs a WHOLE debate locally: the real handlers + the real workflow.definition(),
+              executed by sfn_local.py instead of Step Functions, with an in-memory DB (MemoryStore).
 """
 import itertools
 import re
+
+import handler
+import workflow
+from db import MemoryStore
+from sfn_local import Execution, ExecutionFailed
 
 _ids = itertools.count(1)
 
@@ -97,3 +103,35 @@ class FakeLLM:
         return _tool("submit_argument", {
             "position": f"{side} position", "critique_points": ["Answers the last point."],
             "claims": [{"claim": f"{side} main claim", "evidence_ids": ev}], "text": text})
+
+
+# ------------------------------------------------------------------ run a whole debate locally
+
+FUNCTIONS = {
+    "ProFn": handler.pro_handler, "ConFn": handler.con_handler, "JudgeFn": handler.judge_handler,
+    "EmitFn": handler.emit_handler, "NotifyFn": handler.notify_handler, "MarkFailedFn": handler.mark_failed_handler,
+}
+
+
+def run_debate(body: dict, llm, store=None, definition=None):
+    """Returns (status_code, response_or_record, execution). Raises nothing for a failed debate:
+    the record is None and the META status is FAILED."""
+    store = store or MemoryStore()
+    handler.STORE, handler.LLM = store, llm
+    holder = {}
+
+    def starter(debate_id, cap):
+        ex = Execution(definition or workflow.definition(), FUNCTIONS)
+        holder["execution"] = ex
+        try:
+            ex.run({"debate_id": debate_id, "cap": cap})
+        except ExecutionFailed as e:
+            holder["failure"] = e
+
+    code, body_out = handler.create_debate(body, starter=starter)
+    if code != 202:
+        return code, body_out, None
+    debate_id = body_out["debate_id"]
+    return 200, {"debate_id": debate_id, "meta": store.meta(debate_id),
+                 "record": store.get(debate_id, "RECORD"), "audit": store.audit_log(debate_id),
+                 "failure": holder.get("failure"), "store": store}, holder.get("execution")

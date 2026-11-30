@@ -1,5 +1,7 @@
 """R1 / invariant I3: a long argument does not win because it is long."""
-from debate import config, judge, schema
+import config
+import guardrails
+import judge
 from fakes import FakeLLM, length_scorer
 
 
@@ -13,9 +15,9 @@ def test_judge_cannot_see_which_side_wrote_the_argument(run):
 
 
 def test_rubric_gives_no_credit_for_length():
-    from debate import prompts
-    assert "length earns nothing" in prompts.JUDGE_SCORE.lower()
-    assert "short argument with one well-supported point should outscore" in prompts.JUDGE_SCORE
+    import judge
+    assert "length earns nothing" in judge.JUDGE_SCORE.lower()
+    assert "short argument with one well-supported point should outscore" in judge.JUDGE_SCORE
 
 
 def test_length_biased_judge_is_caught_and_corrected(run):
@@ -31,7 +33,7 @@ def test_length_biased_judge_is_caught_and_corrected(run):
     assert rec["verdict"]["pro_total"] == bc["rescored_totals"]["pro_total"]
     assert bc["rescored_totals"]["winner_changed"]
     assert rec["verdict"]["outcome"] != "PRO"     # the long side no longer wins
-    assert schema.validate_record(rec)["valid"]
+    assert guardrails.validate_record(rec)["valid"]
     assert len(out["store"].query(out["debate_id"], "RESCORE#")) == 3
 
 
@@ -44,7 +46,7 @@ def test_long_side_with_equal_evidence_does_not_win(run):
 
 
 def test_short_well_evidenced_side_beats_long_unsupported_side(run):
-    """PRO is long but cites nothing (its lookups fail); CON is short and cites evidence."""
+    """PRO is long but cites nothing (its lookups fail); CON is short and cites tools."""
     llm = FakeLLM(text_len={"PRO": 2400, "CON": 400},
                   lookup_claims={"PRO": "zebra quantum migration", "CON": "parents emergency contact phones"})
     rec = run(llm=llm)[0]["record"]

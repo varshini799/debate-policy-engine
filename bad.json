@@ -1,0 +1,913 @@
+{
+  "schema_version": "1.0.0",
+  "debate_id": "0a70dadb-9757-4aa5-8967-1f8633c9c804",
+  "status": "COMPLETED",
+  "created_at": "2026-11-29T09:40:52.577Z",
+  "completed_at": "2026-11-29T09:42:37.634Z",
+  "input": {
+    "question": "Should our school ban phones in class?",
+    "context": "Secondary school, ages 11-16.",
+    "rounds_requested": 3,
+    "email": "varshini7999@gmail.com"
+  },
+  "limits": {
+    "max_rounds": 3,
+    "rounds_executed": 3,
+    "turns_per_round": 2,
+    "max_evidence_lookups_per_turn": 2,
+    "max_evidence_lookups_total": 12,
+    "max_model_calls_per_turn": 4,
+    "max_output_tokens_per_turn": 1200,
+    "max_argument_chars": 2500,
+    "model_id": "us.anthropic.claude-sonnet-4-6",
+    "region": "us-east-1",
+    "temperature": 0.0
+  },
+  "rounds": [
+    {
+      "round_number": 1,
+      "turns": [
+        {
+          "turn_id": "R1-PRO",
+          "side": "PRO",
+          "argument": {
+            "position": "Schools should ban phones in class because they disrupt learning and harm student wellbeing, and the evidence supports that removal works.",
+            "critique_points": [],
+            "claims": [
+              {
+                "claim": "Collecting phones at the start of lessons reduces classroom disruptions.",
+                "evidence_ids": [
+                  "EV-001"
+                ]
+              },
+              {
+                "claim": "Restricting phones reduces social-media conflicts during the school day.",
+                "evidence_ids": [
+                  "EV-005"
+                ]
+              },
+              {
+                "claim": "Even where test-score effects are mixed, fewer disruptions represent a clear benefit to the learning environment.",
+                "evidence_ids": [
+                  "EV-002"
+                ]
+              }
+            ],
+            "text": "The core purpose of a classroom is focused learning. Phones are purpose-built to capture and hold attention — notifications, social media, and messaging all compete directly with the teacher. For 11–16 year olds, whose impulse control is still developing, that competition is especially hard to resist.\n\nThe evidence backs this up. Schools that collected phones at the start of lessons reported fewer classroom disruptions over an entire term (EV-001). Fewer disruptions means more instructional time, better teacher-student interaction, and a calmer environment for every pupil — not just those who struggle with self-regulation.\n\nBeyond academics, restricting phones also reduces social-media conflicts during the school day (EV-005). Cyberbullying, group-chat drama, and social comparison don't stop at the school gate — but removing the device removes the trigger. Students aged 11–16 are at peak vulnerability to social-media anxiety; a phone-free classroom gives them a genuine break.\n\nOpponents may point to mixed test-score data (EV-002), but test scores are a narrow measure. Reduced disruption, improved wellbeing, and a fairer learning environment for students who lack self-discipline are all real gains that standardised tests don't fully capture.\n\nA classroom ban is also simple and consistent: no phone out during lessons, no exceptions. That clarity is easier to enforce than case-by-case judgements about \"educational use,\" and it removes the temptation entirely. The case for banning phones in class is strong — let's make the classroom a space for learning, not scrolling. (edited later)",
+            "critique_of": null
+          },
+          "char_count": 1591,
+          "truncated": false,
+          "evidence": [
+            {
+              "lookup_id": "R1-PRO-L1",
+              "claim": "phone bans in schools improve student academic performance",
+              "items": [
+                {
+                  "evidence_id": "EV-004",
+                  "summary": "Lockable phone pouches cost schools money per student and need staff time to hand out and check.",
+                  "source": "Mock corpus: phones in school",
+                  "stance": "opposes"
+                },
+                {
+                  "evidence_id": "EV-001",
+                  "summary": "Schools in a pilot that collected phones at the start of lessons reported fewer classroom disruptions over one term.",
+                  "source": "Mock corpus: phones in school",
+                  "stance": "supports"
+                },
+                {
+                  "evidence_id": "EV-002",
+                  "summary": "Reviews of school phone bans find small and mixed effects on average test scores.",
+                  "source": "Mock corpus: phones in school",
+                  "stance": "neutral"
+                }
+              ],
+              "status": "FOUND"
+            },
+            {
+              "lookup_id": "R1-PRO-L2",
+              "claim": "smartphones distract students during class",
+              "items": [
+                {
+                  "evidence_id": "EV-018",
+                  "summary": "AI tutoring tools can give students instant, personalised feedback outside class hours.",
+                  "source": "Mock corpus: ai in education",
+                  "stance": "supports"
+                },
+                {
+                  "evidence_id": "EV-004",
+                  "summary": "Lockable phone pouches cost schools money per student and need staff time to hand out and check.",
+                  "source": "Mock corpus: phones in school",
+                  "stance": "opposes"
+                },
+                {
+                  "evidence_id": "EV-005",
+                  "summary": "Some schools report fewer social-media conflicts during the school day after restricting phones.",
+                  "source": "Mock corpus: phones in school",
+                  "stance": "supports"
+                }
+              ],
+              "status": "FOUND"
+            }
+          ],
+          "output_status": "VALID",
+          "model_calls": 2,
+          "started_at": "2026-11-29T09:40:54.646Z",
+          "ended_at": "2026-11-29T09:41:03.500Z"
+        },
+        {
+          "turn_id": "R1-CON",
+          "side": "CON",
+          "argument": {
+            "position": "Phones should not be banned in class because, managed well, they are valuable learning tools — and a blanket ban ignores nuance, harms safety, and produces only mixed academic gains.",
+            "critique_points": [
+              "PRO's disruption evidence (EV-001) comes from a single short-term pilot — one term is not enough to establish lasting benefit, and it measures disruptions, not learning quality.",
+              "PRO concedes test-score data is mixed (EV-002), then dismisses it as 'narrow.' But if the headline academic metric shows no clear gain, the burden of proof for a blanket ban is not met.",
+              "PRO's 'simple and consistent' argument is actually an argument against good teaching: one-size-fits-all rules prevent teachers from using phones as legitimate instructional tools."
+            ],
+            "claims": [
+              {
+                "claim": "Teachers actively use phones for research, quizzes, and calculators — a ban removes these pedagogical tools.",
+                "evidence_ids": [
+                  "EV-006"
+                ]
+              },
+              {
+                "claim": "Reviews of phone bans show only small and mixed effects on test scores, undermining the case for a blanket ban.",
+                "evidence_ids": [
+                  "EV-002"
+                ]
+              },
+              {
+                "claim": "Parents' most common objection to phone bans is the inability to reach children in an emergency — a real safety concern.",
+                "evidence_ids": [
+                  "EV-003"
+                ]
+              },
+              {
+                "claim": "A managed-use policy, rather than a ban, allows schools to capture educational benefits while limiting distraction.",
+                "evidence_ids": []
+              }
+            ],
+            "text": "PRO's case rests on two pillars — disruption reduction and wellbeing — but both are shakier than presented.\n\nOn disruption: EV-001 is a single-term pilot measuring reported disruptions, not learning outcomes. Short-term novelty effects are well-known; students may simply behave differently when a new policy is introduced. And EV-002 confirms that when we look at the actual academic measure — test scores — effects are small and mixed. PRO calls test scores \"narrow,\" but they are the most direct measure of classroom learning we have. If a ban doesn't move that needle, the case for it weakens considerably.\n\nOn teaching: EV-006 shows teachers in multiple subjects already use phones for research, quizzes, and calculators. A blanket ban strips away these tools, forcing schools to buy separate devices or go without. That's wasteful and pedagogically regressive — the phone in every student's pocket is a powerful computer that good teachers can harness.\n\nOn safety: EV-003 shows the most common parental objection to bans is emergency contact. For 11–16 year olds travelling independently, the ability to reach a parent — or for a parent to reach them — is a genuine safeguarding concern a blanket ban ignores.\n\nThe right answer is a managed-use policy: phones away during direct instruction, available for teacher-directed tasks, and accessible at break. This captures the benefits PRO wants without discarding real educational and safety value. A blunt ban is the lazy option, not the smart one.",
+            "critique_of": "R1-PRO"
+          },
+          "char_count": 1502,
+          "truncated": false,
+          "evidence": [
+            {
+              "lookup_id": "R1-CON-L1",
+              "claim": "phones used as learning tools in classroom improve outcomes",
+              "items": [
+                {
+                  "evidence_id": "EV-002",
+                  "summary": "Reviews of school phone bans find small and mixed effects on average test scores.",
+                  "source": "Mock corpus: phones in school",
+                  "stance": "neutral"
+                },
+                {
+                  "evidence_id": "EV-006",
+                  "summary": "Teachers in some subjects use phones for research, quizzes and calculators when devices are allowed.",
+                  "source": "Mock corpus: phones in school",
+                  "stance": "opposes"
+                },
+                {
+                  "evidence_id": "EV-001",
+                  "summary": "Schools in a pilot that collected phones at the start of lessons reported fewer classroom disruptions over one term.",
+                  "source": "Mock corpus: phones in school",
+                  "stance": "supports"
+                }
+              ],
+              "status": "FOUND"
+            },
+            {
+              "lookup_id": "R1-CON-L2",
+              "claim": "phone bans in schools have negative effects or are ineffective",
+              "items": [
+                {
+                  "evidence_id": "EV-002",
+                  "summary": "Reviews of school phone bans find small and mixed effects on average test scores.",
+                  "source": "Mock corpus: phones in school",
+                  "stance": "neutral"
+                },
+                {
+                  "evidence_id": "EV-001",
+                  "summary": "Schools in a pilot that collected phones at the start of lessons reported fewer classroom disruptions over one term.",
+                  "source": "Mock corpus: phones in school",
+                  "stance": "supports"
+                },
+                {
+                  "evidence_id": "EV-003",
+                  "summary": "In parent surveys, needing to reach children in an emergency is the most common objection to phone bans.",
+                  "source": "Mock corpus: phones in school",
+                  "stance": "opposes"
+                }
+              ],
+              "status": "FOUND"
+            }
+          ],
+          "output_status": "VALID",
+          "model_calls": 2,
+          "started_at": "2026-11-29T09:41:05.465Z",
+          "ended_at": "2026-11-29T09:41:16.365Z"
+        }
+      ]
+    },
+    {
+      "round_number": 2,
+      "turns": [
+        {
+          "turn_id": "R2-PRO",
+          "side": "PRO",
+          "argument": {
+            "position": "A clear classroom phone ban is more effective and enforceable than a managed-use policy, and better protects learning and wellbeing for 11–16 year olds.",
+            "critique_points": [
+              "CON's 'managed-use' alternative sounds reasonable but is unworkable in practice. Telling a 13-year-old 'phone away now, phone out now' requires constant teacher policing of 30 devices simultaneously — that burden falls on the teacher every single lesson, every single day. A clear ban removes that ov",
+              "On test scores: CON says they are 'the most direct measure of learning.' But EV-002 says effects are small and mixed — not zero and not negative. Combined with EV-001's disruption reduction and EV-005's conflict reduction, the overall picture still favours a ban. CON needs the evidence to actively s",
+              "On EV-006 (phones as teaching tools): CON offers no evidence that lessons using student phones produce better outcomes than lessons using school-provided alternatives. The claim that a ban is 'pedagogically regressive' is asserted, not evidenced.",
+              "On emergency contact (EV-003): A classroom ban does not mean phones are confiscated all day. Phones can be kept in bags or lockers — off during lessons, accessible at break and after school. Parents can still reach the school office in a genuine emergency, as they always could."
+            ],
+            "claims": [
+              {
+                "claim": "Collecting phones at lesson start reduces classroom disruptions, improving the learning environment for all students.",
+                "evidence_ids": [
+                  "EV-001"
+                ]
+              },
+              {
+                "claim": "Phone restrictions reduce social-media conflicts during the school day, benefiting student wellbeing.",
+                "evidence_ids": [
+                  "EV-005"
+                ]
+              },
+              {
+                "claim": "Test-score evidence is mixed but not negative — it does not show bans cause harm, and disruption/wellbeing gains remain real.",
+                "evidence_ids": [
+                  "EV-002"
+                ]
+              },
+              {
+                "claim": "A managed-use policy requires constant per-lesson enforcement by teachers, making a simple ban the more practical and consistent solution.",
+                "evidence_ids": []
+              }
+            ],
+            "text": "CON's central counter-proposal is managed use — phones away during instruction, out for tasks, accessible at break. It sounds balanced, but it is harder to run than a ban, not easier. Every transition becomes a policing moment: did every student put the phone away? Is that student using it for the quiz or for Instagram? That cognitive load lands on the teacher, lesson after lesson. A clear ban — phone in bag for the lesson — is unambiguous and self-enforcing.\n\nOn the evidence: CON leans heavily on EV-002's mixed test-score findings to undermine the case for banning. But \"mixed\" is not \"harmful.\" EV-001 still shows fewer disruptions under a collection policy, and EV-005 still shows fewer social-media conflicts. CON needs the evidence to show banning actively damages learning — it doesn't. The balance of evidence still favours the ban.\n\nOn teaching tools (EV-006): CON asserts phones make lessons better, but produces no outcome data. Schools managed perfectly well before smartphones; the burden of proof is on CON to show student-owned phones produce superior results, not just that some teachers use them.\n\nOn emergency contact (EV-003): a classroom ban is not a whole-day confiscation. Phones stay in bags, accessible at break and after school. The school office handles genuine emergencies — exactly as it did before smartphones existed. This objection proves too little.\n\nThe ban is clear, fair, and supported by the available evidence on disruption and wellbeing. Managed use is an appealing theory that creates daily enforcement headaches in practice.",
+            "critique_of": "R1-CON"
+          },
+          "char_count": 1569,
+          "truncated": false,
+          "evidence": [
+            {
+              "lookup_id": "R2-PRO-L1",
+              "claim": "managed use phone policies are harder to enforce than full bans in schools",
+              "items": [
+                {
+                  "evidence_id": "EV-001",
+                  "summary": "Schools in a pilot that collected phones at the start of lessons reported fewer classroom disruptions over one term.",
+                  "source": "Mock corpus: phones in school",
+                  "stance": "supports"
+                },
+                {
+                  "evidence_id": "EV-002",
+                  "summary": "Reviews of school phone bans find small and mixed effects on average test scores.",
+                  "source": "Mock corpus: phones in school",
+                  "stance": "neutral"
+                },
+                {
+                  "evidence_id": "EV-003",
+                  "summary": "In parent surveys, needing to reach children in an emergency is the most common objection to phone bans.",
+                  "source": "Mock corpus: phones in school",
+                  "stance": "opposes"
+                }
+              ],
+              "status": "FOUND"
+            },
+            {
+              "lookup_id": "R2-PRO-L2",
+              "claim": "phone bans improve student wellbeing and reduce anxiety in secondary schools",
+              "items": [
+                {
+                  "evidence_id": "EV-005",
+                  "summary": "Some schools report fewer social-media conflicts during the school day after restricting phones.",
+                  "source": "Mock corpus: phones in school",
+                  "stance": "supports"
+                },
+                {
+                  "evidence_id": "EV-004",
+                  "summary": "Lockable phone pouches cost schools money per student and need staff time to hand out and check.",
+                  "source": "Mock corpus: phones in school",
+                  "stance": "opposes"
+                },
+                {
+                  "evidence_id": "EV-001",
+                  "summary": "Schools in a pilot that collected phones at the start of lessons reported fewer classroom disruptions over one term.",
+                  "source": "Mock corpus: phones in school",
+                  "stance": "supports"
+                }
+              ],
+              "status": "FOUND"
+            }
+          ],
+          "output_status": "VALID",
+          "model_calls": 2,
+          "started_at": "2026-11-29T09:41:16.530Z",
+          "ended_at": "2026-11-29T09:41:30.315Z"
+        },
+        {
+          "turn_id": "R2-CON",
+          "side": "CON",
+          "argument": {
+            "position": "A managed-use policy is smarter than a blanket ban: it preserves genuine educational value, is no harder to enforce than other classroom rules, and the evidence against banning remains unrefuted.",
+            "critique_points": [
+              "PRO claims managed use creates constant 'policing moments,' but this proves too much — teachers already manage countless rules (no talking out of turn, stay in seats, no eating) without abandoning those rules for blanket prohibitions. One more clear instruction ('phones away unless I say otherwise')",
+              "PRO says 'mixed is not harmful' on test scores — but the burden of proof runs both ways. PRO is proposing a restriction on students' tools and autonomy; if the academic evidence is genuinely mixed (EV-002), that is a reason NOT to impose a ban, not a reason to impose one.",
+              "PRO's emergency-contact rebuttal ('the school office handles it') is exactly what parents reject most strongly (EV-003). Telling parents to trust a school receptionist instead of direct contact is not a reassurance — it's a dismissal of a legitimate safeguarding concern.",
+              "PRO demands outcome data for phone-based teaching tools (EV-006) but accepted EV-001's disruption data — a single-term pilot — as sufficient proof for a ban. The evidential standard is being applied asymmetrically."
+            ],
+            "claims": [
+              {
+                "claim": "Test-score evidence on phone bans is mixed and small, undermining the case for a blanket restriction.",
+                "evidence_ids": [
+                  "EV-002"
+                ]
+              },
+              {
+                "claim": "Enforcing a blanket ban has its own costs — lockable pouches require money and staff time — making it no simpler than managed use in practice.",
+                "evidence_ids": [
+                  "EV-004"
+                ]
+              },
+              {
+                "claim": "Parents' top objection to bans is emergency contact, a safeguarding concern that 'use the school office' does not adequately address.",
+                "evidence_ids": [
+                  "EV-003"
+                ]
+              }
+            ],
+            "text": "PRO's \"managed use is too hard\" argument proves too much. Teachers already enforce multiple simultaneous rules every lesson — seating, noise, equipment — without abandoning nuance for blanket prohibitions. Adding \"phones away unless directed otherwise\" is no greater burden than any other classroom norm. PRO offers no evidence that managed-use policies actually fail in practice; it is pure assertion.\n\nOn evidence standards, PRO is inconsistent. EV-001 — a single-term pilot measuring reported disruptions — is treated as solid proof for a ban. But when CON cites EV-006 on teaching uses, PRO demands rigorous outcome data. That asymmetry should concern the judge. The honest reading of the evidence is: disruptions may fall slightly (EV-001), but academic outcomes don't clearly improve (EV-002). That is a weak foundation for a permanent restriction.\n\nOn costs: a blanket ban isn't free. EV-004 shows lockable pouches cost money per student and require staff time to administer — undermining PRO's claim that a ban is simpler and self-enforcing.\n\nOn safety: PRO says \"use the school office.\" EV-003 shows this is precisely what parents reject most. For 11–16 year olds travelling independently, direct contact is a real safeguarding layer. Dismissing it as a pre-smartphone relic ignores how family communication actually works today.\n\nThe managed-use model — phones away during direct instruction, available for teacher-directed tasks, accessible at break — captures every benefit PRO claims while preserving educational value and parental reassurance. A blunt ban trades genuine flexibility for an illusion of simplicity.",
+            "critique_of": "R2-PRO"
+          },
+          "char_count": 1627,
+          "truncated": false,
+          "evidence": [
+            {
+              "lookup_id": "R2-CON-L1",
+              "claim": "managed phone policies in schools improve outcomes compared to full bans",
+              "items": [
+                {
+                  "evidence_id": "EV-002",
+                  "summary": "Reviews of school phone bans find small and mixed effects on average test scores.",
+                  "source": "Mock corpus: phones in school",
+                  "stance": "neutral"
+                },
+                {
+                  "evidence_id": "EV-001",
+                  "summary": "Schools in a pilot that collected phones at the start of lessons reported fewer classroom disruptions over one term.",
+                  "source": "Mock corpus: phones in school",
+                  "stance": "supports"
+                },
+                {
+                  "evidence_id": "EV-003",
+                  "summary": "In parent surveys, needing to reach children in an emergency is the most common objection to phone bans.",
+                  "source": "Mock corpus: phones in school",
+                  "stance": "opposes"
+                }
+              ],
+              "status": "FOUND"
+            },
+            {
+              "lookup_id": "R2-CON-L2",
+              "claim": "phone bans in schools have negative effects on student autonomy or digital literacy",
+              "items": [
+                {
+                  "evidence_id": "EV-002",
+                  "summary": "Reviews of school phone bans find small and mixed effects on average test scores.",
+                  "source": "Mock corpus: phones in school",
+                  "stance": "neutral"
+                },
+                {
+                  "evidence_id": "EV-004",
+                  "summary": "Lockable phone pouches cost schools money per student and need staff time to hand out and check.",
+                  "source": "Mock corpus: phones in school",
+                  "stance": "opposes"
+                },
+                {
+                  "evidence_id": "EV-001",
+                  "summary": "Schools in a pilot that collected phones at the start of lessons reported fewer classroom disruptions over one term.",
+                  "source": "Mock corpus: phones in school",
+                  "stance": "supports"
+                }
+              ],
+              "status": "FOUND"
+            }
+          ],
+          "output_status": "VALID",
+          "model_calls": 2,
+          "started_at": "2026-11-29T09:41:30.525Z",
+          "ended_at": "2026-11-29T09:41:43.658Z"
+        }
+      ]
+    },
+    {
+      "round_number": 3,
+      "turns": [
+        {
+          "turn_id": "R3-PRO",
+          "side": "PRO",
+          "argument": {
+            "position": "Schools should ban phones in class because the evidence supports reduced disruption and improved wellbeing, while managed-use policies create daily enforcement complexity without proven academic benefit.",
+            "critique_points": [
+              "CON's asymmetry charge backfires: EV-001 is direct evidence of a ban working; EV-006 is merely evidence that some teachers use phones — not that managed-use produces better outcomes than a ban. The evidential standards are not equivalent.",
+              "CON says managed use is 'no greater burden' than other classroom rules, but offers no evidence of this. Other rules — seating, noise — don't require constant transitions between 'away' and 'out' states mid-lesson. The enforcement burden is structurally different.",
+              "On EV-004 (pouch costs): many schools implement bans without pouches — phones simply stay in bags. CON is attacking one implementation method, not the policy itself.",
+              "On EV-003 (parental contact): parents preferring direct contact is understandable, but preference is not the same as necessity. Schools handled emergencies before smartphones; the school office remains a viable safeguard. A classroom ban does not mean phones are confiscated all day."
+            ],
+            "claims": [
+              {
+                "claim": "Phone collection at the start of lessons reduces classroom disruptions, supporting a ban policy.",
+                "evidence_ids": [
+                  "EV-001"
+                ]
+              },
+              {
+                "claim": "Restricting phones reduces social-media conflicts during the school day, benefiting student wellbeing.",
+                "evidence_ids": [
+                  "EV-005"
+                ]
+              },
+              {
+                "claim": "EV-006 shows only that some teachers use phones for tasks — not that managed-use outperforms a ban on any measurable outcome.",
+                "evidence_ids": [
+                  "EV-006"
+                ]
+              },
+              {
+                "claim": "A simple in-bag ban avoids the per-lesson enforcement complexity of managed-use transitions without requiring costly pouches.",
+                "evidence_ids": []
+              }
+            ],
+            "text": "CON's final case rests on managed use being \"no harder\" than other classroom rules — but this is assertion, not evidence. Other norms are static; managed use requires repeated mid-lesson transitions that each create a policing moment. CON has produced no evidence that this works smoothly in practice.\n\nThe asymmetry charge also misfires. EV-001 is direct evidence of a ban reducing disruptions. EV-006 shows only that some teachers use phones for tasks — it says nothing about whether managed-use produces better outcomes than a ban. Demanding outcome data for CON's claims while accepting process data for PRO's is not inconsistent; it reflects what each side is actually claiming.\n\nOn costs: EV-004 concerns lockable pouches — one implementation choice. A ban can be enforced simply by requiring phones to stay in bags throughout the lesson. No pouches, no cost, no staff overhead. CON is attacking a straw man.\n\nOn safety: parental preference for direct contact (EV-003) is real, but a classroom ban is not all-day confiscation. Phones remain in bags, accessible at break and after school. Genuine emergencies go through the school office — exactly as they did for decades. Preference is not the same as safeguarding necessity.\n\nThe positive case stands: EV-001 shows fewer disruptions under a collection policy; EV-005 shows fewer social-media conflicts when phones are restricted. These are real, consistent benefits for every student in the room — including those most vulnerable to distraction and online conflict.\n\nManaged use is an appealing theory. A clear ban is a proven practice. For 11–16 year olds in a secondary classroom, clarity, consistency, and calm beat flexibility every time. The judge should support the ban.",
+            "critique_of": "R2-CON"
+          },
+          "char_count": 1733,
+          "truncated": false,
+          "evidence": [
+            {
+              "lookup_id": "R3-PRO-L1",
+              "claim": "phone bans in schools improve student academic performance or wellbeing",
+              "items": [
+                {
+                  "evidence_id": "EV-005",
+                  "summary": "Some schools report fewer social-media conflicts during the school day after restricting phones.",
+                  "source": "Mock corpus: phones in school",
+                  "stance": "supports"
+                },
+                {
+                  "evidence_id": "EV-004",
+                  "summary": "Lockable phone pouches cost schools money per student and need staff time to hand out and check.",
+                  "source": "Mock corpus: phones in school",
+                  "stance": "opposes"
+                },
+                {
+                  "evidence_id": "EV-001",
+                  "summary": "Schools in a pilot that collected phones at the start of lessons reported fewer classroom disruptions over one term.",
+                  "source": "Mock corpus: phones in school",
+                  "stance": "supports"
+                }
+              ],
+              "status": "FOUND"
+            },
+            {
+              "lookup_id": "R3-PRO-L2",
+              "claim": "managed use phone policies difficult to enforce in classrooms",
+              "items": [
+                {
+                  "evidence_id": "EV-001",
+                  "summary": "Schools in a pilot that collected phones at the start of lessons reported fewer classroom disruptions over one term.",
+                  "source": "Mock corpus: phones in school",
+                  "stance": "supports"
+                },
+                {
+                  "evidence_id": "EV-006",
+                  "summary": "Teachers in some subjects use phones for research, quizzes and calculators when devices are allowed.",
+                  "source": "Mock corpus: phones in school",
+                  "stance": "opposes"
+                }
+              ],
+              "status": "FOUND"
+            }
+          ],
+          "output_status": "VALID",
+          "model_calls": 2,
+          "started_at": "2026-11-29T09:41:43.862Z",
+          "ended_at": "2026-11-29T09:41:55.907Z"
+        },
+        {
+          "turn_id": "R3-CON",
+          "side": "CON",
+          "argument": {
+            "position": "A managed-use policy captures all of PRO's claimed benefits while preserving genuine educational and safety value; a blanket ban is an overreaction unsupported by outcome evidence.",
+            "critique_points": [
+              "PRO's 'straw man' rebuttal on costs backfires. If the ban is simply 'phone in bag,' it is functionally identical to managed use during instruction — the only difference is students can never use phones for teacher-directed tasks. PRO has quietly abandoned the strict collection policy of EV-001 and i",
+              "PRO still cannot explain why EV-001's single-term disruption pilot justifies a permanent ban when EV-002 — the broader, harder outcome measure — shows small and mixed effects on actual learning. Fewer reported disruptions in one pilot term is weak grounds for a permanent restriction on every student",
+              "PRO dismisses EV-003 as 'preference, not necessity,' but for 11–16 year olds travelling independently, direct parental contact is a genuine safeguarding layer. Telling parents to use the school office is a 1990s solution to a 2020s reality. PRO offers no evidence the office route is adequate or pref",
+              "PRO's entire closing rests on assertion: managed use 'creates policing moments' with zero supporting evidence. Teachers manage conditional rules constantly — 'laptops open for research, closed for discussion' is standard practice. PRO has never shown managed-use policies fail; it has only assumed th"
+            ],
+            "claims": [
+              {
+                "claim": "Academic outcome evidence for phone bans is small and mixed, undermining the case for a permanent restriction.",
+                "evidence_ids": [
+                  "EV-002"
+                ]
+              },
+              {
+                "claim": "Parental concern about emergency contact is the most common objection to bans and reflects a real safeguarding need for independently-travelling secondary pupils.",
+                "evidence_ids": [
+                  "EV-003"
+                ]
+              },
+              {
+                "claim": "EV-001's disruption reduction comes from a single short-term pilot — insufficient to justify a permanent blanket ban over a flexible managed-use policy.",
+                "evidence_ids": [
+                  "EV-001"
+                ]
+              }
+            ],
+            "text": "PRO's closing argument contains a quiet concession: by retreating from EV-001's collection policy to \"phone in bag,\" PRO is now describing managed use with the educational-task option removed. That is not a ban that is simpler — it is a ban that is merely stricter, with no proven benefit over a well-run managed-use policy.\n\nThe evidence balance has not shifted. EV-001 shows fewer reported disruptions in one short-term pilot. EV-002 — the broader measure — shows small, mixed effects on actual learning. PRO has never reconciled these two findings. If the mechanism were real and strong, test scores would move. They don't, reliably.\n\nEV-003 remains unanswered. PRO calls parental emergency-contact concerns a \"preference,\" but for 11–16 year olds on buses and trains, direct contact is a genuine safeguarding layer. PRO's only counter is \"use the school office\" — a solution from before smartphones existed, offered without any evidence that safeguarding professionals endorse it.\n\nPRO's strongest rhetorical move — managed use creates unworkable policing moments — is pure assertion. No evidence was produced that managed-use policies fail in practice. Teachers already enforce conditional rules every lesson. \"Phones away unless I direct otherwise\" is no different in kind from \"laptops closed during discussion.\"\n\nThe managed-use model — phones away during direct instruction, available for teacher-directed tasks, accessible at break — delivers every benefit PRO claims: fewer distractions, fewer social-media conflicts, calmer classrooms. It does so without discarding educational value, without dismissing parental safeguarding concerns, and without treating every student as incapable of following a conditional rule. A blunt ban is not clarity — it is inflexibility dressed up as principle. The judge should reject it.",
+            "critique_of": "R3-PRO"
+          },
+          "char_count": 1830,
+          "truncated": false,
+          "evidence": [
+            {
+              "lookup_id": "R3-CON-L1",
+              "claim": "managed phone policies in schools work effectively in practice",
+              "items": [
+                {
+                  "evidence_id": "EV-001",
+                  "summary": "Schools in a pilot that collected phones at the start of lessons reported fewer classroom disruptions over one term.",
+                  "source": "Mock corpus: phones in school",
+                  "stance": "supports"
+                },
+                {
+                  "evidence_id": "EV-004",
+                  "summary": "Lockable phone pouches cost schools money per student and need staff time to hand out and check.",
+                  "source": "Mock corpus: phones in school",
+                  "stance": "opposes"
+                },
+                {
+                  "evidence_id": "EV-005",
+                  "summary": "Some schools report fewer social-media conflicts during the school day after restricting phones.",
+                  "source": "Mock corpus: phones in school",
+                  "stance": "supports"
+                }
+              ],
+              "status": "FOUND"
+            },
+            {
+              "lookup_id": "R3-CON-L2",
+              "claim": "phone bans in schools have negative effects or unintended consequences",
+              "items": [
+                {
+                  "evidence_id": "EV-002",
+                  "summary": "Reviews of school phone bans find small and mixed effects on average test scores.",
+                  "source": "Mock corpus: phones in school",
+                  "stance": "neutral"
+                },
+                {
+                  "evidence_id": "EV-001",
+                  "summary": "Schools in a pilot that collected phones at the start of lessons reported fewer classroom disruptions over one term.",
+                  "source": "Mock corpus: phones in school",
+                  "stance": "supports"
+                },
+                {
+                  "evidence_id": "EV-003",
+                  "summary": "In parent surveys, needing to reach children in an emergency is the most common objection to phone bans.",
+                  "source": "Mock corpus: phones in school",
+                  "stance": "opposes"
+                }
+              ],
+              "status": "FOUND"
+            }
+          ],
+          "output_status": "VALID",
+          "model_calls": 2,
+          "started_at": "2026-11-29T09:41:56.070Z",
+          "ended_at": "2026-11-29T09:42:09.875Z"
+        }
+      ]
+    },
+    {
+      "round_number": 1,
+      "turns": [
+        {
+          "turn_id": "R1-PRO",
+          "side": "PRO",
+          "argument": {
+            "position": "Schools should ban phones in class because they disrupt learning and harm student wellbeing, and the evidence supports that removal works.",
+            "critique_points": [],
+            "claims": [
+              {
+                "claim": "Collecting phones at the start of lessons reduces classroom disruptions.",
+                "evidence_ids": [
+                  "EV-001"
+                ]
+              },
+              {
+                "claim": "Restricting phones reduces social-media conflicts during the school day.",
+                "evidence_ids": [
+                  "EV-005"
+                ]
+              },
+              {
+                "claim": "Even where test-score effects are mixed, fewer disruptions represent a clear benefit to the learning environment.",
+                "evidence_ids": [
+                  "EV-002"
+                ]
+              }
+            ],
+            "text": "The core purpose of a classroom is focused learning. Phones are purpose-built to capture and hold attention — notifications, social media, and messaging all compete directly with the teacher. For 11–16 year olds, whose impulse control is still developing, that competition is especially hard to resist.\n\nThe evidence backs this up. Schools that collected phones at the start of lessons reported fewer classroom disruptions over an entire term (EV-001). Fewer disruptions means more instructional time, better teacher-student interaction, and a calmer environment for every pupil — not just those who struggle with self-regulation.\n\nBeyond academics, restricting phones also reduces social-media conflicts during the school day (EV-005). Cyberbullying, group-chat drama, and social comparison don't stop at the school gate — but removing the device removes the trigger. Students aged 11–16 are at peak vulnerability to social-media anxiety; a phone-free classroom gives them a genuine break.\n\nOpponents may point to mixed test-score data (EV-002), but test scores are a narrow measure. Reduced disruption, improved wellbeing, and a fairer learning environment for students who lack self-discipline are all real gains that standardised tests don't fully capture.\n\nA classroom ban is also simple and consistent: no phone out during lessons, no exceptions. That clarity is easier to enforce than case-by-case judgements about \"educational use,\" and it removes the temptation entirely. The case for banning phones in class is strong — let's make the classroom a space for learning, not scrolling.",
+            "critique_of": null
+          },
+          "char_count": 1591,
+          "truncated": false,
+          "evidence": [
+            {
+              "lookup_id": "R1-PRO-L1",
+              "claim": "phone bans in schools improve student academic performance",
+              "items": [
+                {
+                  "evidence_id": "EV-004",
+                  "summary": "Lockable phone pouches cost schools money per student and need staff time to hand out and check.",
+                  "source": "Mock corpus: phones in school",
+                  "stance": "opposes"
+                },
+                {
+                  "evidence_id": "EV-001",
+                  "summary": "Schools in a pilot that collected phones at the start of lessons reported fewer classroom disruptions over one term.",
+                  "source": "Mock corpus: phones in school",
+                  "stance": "supports"
+                },
+                {
+                  "evidence_id": "EV-002",
+                  "summary": "Reviews of school phone bans find small and mixed effects on average test scores.",
+                  "source": "Mock corpus: phones in school",
+                  "stance": "neutral"
+                }
+              ],
+              "status": "FOUND"
+            },
+            {
+              "lookup_id": "R1-PRO-L2",
+              "claim": "smartphones distract students during class",
+              "items": [
+                {
+                  "evidence_id": "EV-018",
+                  "summary": "AI tutoring tools can give students instant, personalised feedback outside class hours.",
+                  "source": "Mock corpus: ai in education",
+                  "stance": "supports"
+                },
+                {
+                  "evidence_id": "EV-004",
+                  "summary": "Lockable phone pouches cost schools money per student and need staff time to hand out and check.",
+                  "source": "Mock corpus: phones in school",
+                  "stance": "opposes"
+                },
+                {
+                  "evidence_id": "EV-005",
+                  "summary": "Some schools report fewer social-media conflicts during the school day after restricting phones.",
+                  "source": "Mock corpus: phones in school",
+                  "stance": "supports"
+                }
+              ],
+              "status": "FOUND"
+            }
+          ],
+          "output_status": "VALID",
+          "model_calls": 2,
+          "started_at": "2026-11-29T09:40:54.646Z",
+          "ended_at": "2026-11-29T09:41:03.500Z"
+        },
+        {
+          "turn_id": "R1-CON",
+          "side": "CON",
+          "argument": {
+            "position": "Phones should not be banned in class because, managed well, they are valuable learning tools — and a blanket ban ignores nuance, harms safety, and produces only mixed academic gains.",
+            "critique_points": [
+              "PRO's disruption evidence (EV-001) comes from a single short-term pilot — one term is not enough to establish lasting benefit, and it measures disruptions, not learning quality.",
+              "PRO concedes test-score data is mixed (EV-002), then dismisses it as 'narrow.' But if the headline academic metric shows no clear gain, the burden of proof for a blanket ban is not met.",
+              "PRO's 'simple and consistent' argument is actually an argument against good teaching: one-size-fits-all rules prevent teachers from using phones as legitimate instructional tools."
+            ],
+            "claims": [
+              {
+                "claim": "Teachers actively use phones for research, quizzes, and calculators — a ban removes these pedagogical tools.",
+                "evidence_ids": [
+                  "EV-006"
+                ]
+              },
+              {
+                "claim": "Reviews of phone bans show only small and mixed effects on test scores, undermining the case for a blanket ban.",
+                "evidence_ids": [
+                  "EV-002"
+                ]
+              },
+              {
+                "claim": "Parents' most common objection to phone bans is the inability to reach children in an emergency — a real safety concern.",
+                "evidence_ids": [
+                  "EV-003"
+                ]
+              },
+              {
+                "claim": "A managed-use policy, rather than a ban, allows schools to capture educational benefits while limiting distraction.",
+                "evidence_ids": []
+              }
+            ],
+            "text": "PRO's case rests on two pillars — disruption reduction and wellbeing — but both are shakier than presented.\n\nOn disruption: EV-001 is a single-term pilot measuring reported disruptions, not learning outcomes. Short-term novelty effects are well-known; students may simply behave differently when a new policy is introduced. And EV-002 confirms that when we look at the actual academic measure — test scores — effects are small and mixed. PRO calls test scores \"narrow,\" but they are the most direct measure of classroom learning we have. If a ban doesn't move that needle, the case for it weakens considerably.\n\nOn teaching: EV-006 shows teachers in multiple subjects already use phones for research, quizzes, and calculators. A blanket ban strips away these tools, forcing schools to buy separate devices or go without. That's wasteful and pedagogically regressive — the phone in every student's pocket is a powerful computer that good teachers can harness.\n\nOn safety: EV-003 shows the most common parental objection to bans is emergency contact. For 11–16 year olds travelling independently, the ability to reach a parent — or for a parent to reach them — is a genuine safeguarding concern a blanket ban ignores.\n\nThe right answer is a managed-use policy: phones away during direct instruction, available for teacher-directed tasks, and accessible at break. This captures the benefits PRO wants without discarding real educational and safety value. A blunt ban is the lazy option, not the smart one.",
+            "critique_of": "R1-PRO"
+          },
+          "char_count": 1502,
+          "truncated": false,
+          "evidence": [
+            {
+              "lookup_id": "R1-CON-L1",
+              "claim": "phones used as learning tools in classroom improve outcomes",
+              "items": [
+                {
+                  "evidence_id": "EV-002",
+                  "summary": "Reviews of school phone bans find small and mixed effects on average test scores.",
+                  "source": "Mock corpus: phones in school",
+                  "stance": "neutral"
+                },
+                {
+                  "evidence_id": "EV-006",
+                  "summary": "Teachers in some subjects use phones for research, quizzes and calculators when devices are allowed.",
+                  "source": "Mock corpus: phones in school",
+                  "stance": "opposes"
+                },
+                {
+                  "evidence_id": "EV-001",
+                  "summary": "Schools in a pilot that collected phones at the start of lessons reported fewer classroom disruptions over one term.",
+                  "source": "Mock corpus: phones in school",
+                  "stance": "supports"
+                }
+              ],
+              "status": "FOUND"
+            },
+            {
+              "lookup_id": "R1-CON-L2",
+              "claim": "phone bans in schools have negative effects or are ineffective",
+              "items": [
+                {
+                  "evidence_id": "EV-002",
+                  "summary": "Reviews of school phone bans find small and mixed effects on average test scores.",
+                  "source": "Mock corpus: phones in school",
+                  "stance": "neutral"
+                },
+                {
+                  "evidence_id": "EV-001",
+                  "summary": "Schools in a pilot that collected phones at the start of lessons reported fewer classroom disruptions over one term.",
+                  "source": "Mock corpus: phones in school",
+                  "stance": "supports"
+                },
+                {
+                  "evidence_id": "EV-003",
+                  "summary": "In parent surveys, needing to reach children in an emergency is the most common objection to phone bans.",
+                  "source": "Mock corpus: phones in school",
+                  "stance": "opposes"
+                }
+              ],
+              "status": "FOUND"
+            }
+          ],
+          "output_status": "VALID",
+          "model_calls": 2,
+          "started_at": "2026-11-29T09:41:05.465Z",
+          "ended_at": "2026-11-29T09:41:16.365Z"
+        }
+      ]
+    }
+  ],
+  "scores": [
+    {
+      "turn_id": "R1-PRO",
+      "side": "PRO",
+      "evidence_support": 7,
+      "logical_coherence": 8,
+      "responsiveness": 7,
+      "unsupported_claims": 2,
+      "rationale": "EV-001 and EV-005 match their claims well; EV-002 is used honestly to concede mixed test scores. However, the claims about impulse control in 11–16 year olds and peak vulnerability to social-media anxiety cite no evidence. The logic from fewer disruptions to better outcomes is reasonable but slightly inferential. As an opener, the position is framed clearly with a defined scope and a pre-emptive rebuttal, which is effective structuring.",
+      "output_status": "VALID",
+      "total": 22
+    },
+    {
+      "turn_id": "R1-CON",
+      "side": "CON",
+      "evidence_support": 8,
+      "logical_coherence": 7,
+      "responsiveness": 7,
+      "unsupported_claims": 1,
+      "rationale": "Three of four claims are well-matched to cited evidence. The managed-use policy conclusion (claim 4) is unsupported. The argument directly engages both pillars of the previous case (disruption via EV-001/EV-002, wellbeing via EV-005), and the rebuttal on test scores is logically sound. The safety point via EV-003 is responsive to the \"simple and consistent\" enforcement argument. Minor coherence gap: calling test scores \"the most direct measure\" while also proposing managed-use (which complicates enforcement) slightly undercuts the simplicity critique.",
+      "output_status": "VALID",
+      "total": 22
+    },
+    {
+      "turn_id": "R2-PRO",
+      "side": "PRO",
+      "evidence_support": 6,
+      "logical_coherence": 7,
+      "responsiveness": 8,
+      "unsupported_claims": 1,
+      "rationale": "Responds well to all three pillars of the previous argument. EV-001 and EV-005 are used accurately; the reframing of EV-002 as \"mixed, not harmful\" is logically sound. The emergency-contact rebuttal is coherent. The enforcement-burden claim (claim 4) is unsupported—lookups were made but no evidence is formally cited, so it remains an assertion. The teaching-tools rebuttal shifts the burden of proof rather than providing counter-evidence, which is a modest logical move but not unsound.",
+      "output_status": "VALID",
+      "total": 21
+    },
+    {
+      "turn_id": "R2-CON",
+      "side": "CON",
+      "evidence_support": 7,
+      "logical_coherence": 8,
+      "responsiveness": 9,
+      "unsupported_claims": 2,
+      "rationale": "Directly engages the previous argument's three main points (enforcement burden, evidence asymmetry, emergency contact). EV-002, EV-003, EV-004 are cited accurately and match the claims made. Two unsupported claims: (1) teachers already manage multiple simultaneous rules without difficulty — no evidence cited; (2) managed use \"captures every benefit\" of a ban — asserted without evidence. The evidence-asymmetry rebuttal is logically sharp and well-constructed. Minor deduction for the unsupported analogy about teacher rule-enforcement.",
+      "output_status": "VALID",
+      "total": 24
+    },
+    {
+      "turn_id": "R3-PRO",
+      "side": "PRO",
+      "evidence_support": 6,
+      "logical_coherence": 8,
+      "responsiveness": 8,
+      "unsupported_claims": 1,
+      "rationale": "Responds well to the previous argument's four main points (enforcement burden, evidence asymmetry, costs, safety). The EV-006 rebuttal is logically sound and the in-bag cost-free alternative is a reasonable counter to the pouch argument. EV-001 and EV-005 are cited accurately. The asymmetry defence is coherent. One unsupported claim: that managed-use requires \"repeated mid-lesson transitions that each create a policing moment\" — no evidence is cited for this characterisation of managed-use difficulty, which was the core contested point.",
+      "output_status": "VALID",
+      "total": 22
+    },
+    {
+      "turn_id": "R3-CON",
+      "side": "CON",
+      "evidence_support": 6,
+      "logical_coherence": 7,
+      "responsiveness": 7,
+      "unsupported_claims": 2,
+      "rationale": "The argument engages the previous argument's key points (cost/pouches, safety, policing moments) reasonably well. EV-001, EV-002, EV-003 are cited accurately. However, two claims lack evidence: (1) that managed-use policies work smoothly in practice (\"Teachers already enforce conditional rules every lesson\" — the lookups are noted but no specific evidence is cited inline); (2) that managed use delivers \"every benefit\" the opponent claims. The EV-002 mixed-effects point is used effectively to undercut the ban's academic rationale. The safeguarding counter-argument is logical but relies on an un",
+      "output_status": "VALID",
+      "total": 20
+    }
+  ],
+  "bias_check": {
+    "pro_chars": 4893,
+    "con_chars": 4959,
+    "length_ratio": 1.013,
+    "longer_side": "CON",
+    "length_score_correlation": -0.419,
+    "flagged": false,
+    "action": "NONE",
+    "note": "Not flagged: length ratio 1.013 (threshold 1.5), correlation -0.419 (threshold 0.7)."
+  },
+  "verdict": {
+    "outcome": "PRO",
+    "decision_rule": "Side with the higher total wins if margin_pct >= 10; otherwise SYNTHESIS.",
+    "pro_total": 65,
+    "con_total": 66,
+    "margin_pct": 1.5,
+    "losing_side": "PRO",
+    "decision": "Neither a full ban nor unstructured phone access is recommended. The school should adopt a structured managed-use policy: phones stored away (in bags or pouches) during direct instruction, but permitted for teacher-directed educational tasks and accessible during breaks. Clear, consistent rules should be established school-wide to reduce enforcement ambiguity.",
+    "rationale": "The debate was exceptionally close (65 PRO vs. 66 CON), reflecting genuine evidentiary parity. PRO built a coherent case around EV-001 (fewer disruptions under collection policy) and EV-005 (reduced social-media conflict), and consistently argued that a clean ban is simpler to enforce than managed use. CON effectively countered by pointing to EV-002's mixed test-score findings — the broadest academic measure — and EV-003's safety/emergency-contact concern, while proposing managed use as a middle path. The decisive turns were R2-CON and R3-CON, where CON landed its sharpest blows: the evidence-asymmetry critique (PRO accepted EV-001's process data while demanding outcome data from CON) and the observation that EV-002's mixed effects undercut the ban's core academic rationale. PRO never fully reconciled EV-001 and EV-002. CON's managed-use proposal also survived PRO's enforcement-burden attack, since PRO offered no evidence that managed-use policies actually fail in practice. The margin was too slim for either side to win outright, making synthesis the appropriate outcome.",
+    "losing_side_reasons": [],
+    "decisive_turns": [
+      "R2-CON",
+      "R3-CON",
+      "R1-CON",
+      "R3-PRO"
+    ],
+    "synthesis": {
+      "recommendation": "Adopt a structured managed-use policy: phones must be stored in bags (or school-provided pouches) during direct instruction and independent work, but may be used when explicitly directed by the teacher for educational tasks. Phones remain accessible during breaks and lunch. The school should publish clear, consistent rules to minimise enforcement ambiguity and review outcomes after one full academic year.",
+      "taken_from_pro": [
+        "Phones stored away during instruction to reduce disruptions (supported by EV-001) and social-media conflict (EV-005)",
+        "A clear, school-wide default rule ('away unless told otherwise') to reduce the policing burden on individual teachers",
+        "Restriction during lessons to protect students whose impulse control is still developing"
+      ],
+      "taken_from_con": [
+        "Phones permitted for teacher-directed educational tasks, preserving the pedagogical uses documented in EV-006",
+        "Phones accessible during breaks to address emergency-contact and safeguarding concerns raised via EV-003",
+        "Recognition that EV-002's mixed academic findings mean a total ban lacks strong outcome justification, warranting a more flexible approach"
+      ]
+    },
+    "output_status": "VALID"
+  },
+  "audit_summary": {
+    "audit_event_count": 53,
+    "evidence_lookups": 12,
+    "evidence_not_found": 0,
+    "evidence_errors": 0,
+    "output_repairs": 0,
+    "fallbacks_used": 0,
+    "faults_injected": []
+  },
+  "integrity": {
+    "algorithm": "sha256-canonical-json",
+    "record_sha256": "5a01ba84995761ffa338b688dca914375a4255644e0024aba2976af43ba7d97c"
+  },
+  "notes": "added by hand"
+}

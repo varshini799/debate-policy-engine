@@ -4,27 +4,26 @@ import copy
 import json
 from pathlib import Path
 
+import guardrails
 import pytest
 from jsonschema import Draft202012Validator
 
-from debate import schema
-
 ROOT = Path(__file__).resolve().parent.parent
-EXAMPLE = json.loads((ROOT / "schemas/examples/decision-record.example.json").read_text())
+EXAMPLE = json.loads((ROOT / "tests" / "example_record.json").read_text())
 
 
 def test_schema_is_a_valid_json_schema():
-    Draft202012Validator.check_schema(schema.record_schema())
+    Draft202012Validator.check_schema(guardrails.record_schema())
 
 
 def test_example_record_is_valid():
-    assert schema.validate_record(EXAMPLE)["valid"], schema.validate_record(EXAMPLE)
+    assert guardrails.validate_record(EXAMPLE)["valid"], guardrails.validate_record(EXAMPLE)
 
 
 @pytest.mark.parametrize("n", [3, 5])
 def test_generated_record_is_valid(run, n):
     out, _ = run(rounds=n)
-    res = schema.validate_record(out["record"])
+    res = guardrails.validate_record(out["record"])
     assert res == {"valid": True, "schema_errors": [], "cross_check_errors": []}
 
 
@@ -74,7 +73,7 @@ SCHEMA_BREAKS = {
 def test_malformed_record_is_rejected(name):
     bad = copy.deepcopy(EXAMPLE)
     SCHEMA_BREAKS[name](bad)
-    res = schema.validate_record(bad)
+    res = guardrails.validate_record(bad)
     assert not res["valid"], name
 
 
@@ -94,11 +93,11 @@ CROSS_BREAKS = {
 def test_tampering_is_caught_by_cross_checks(name):
     bad = copy.deepcopy(EXAMPLE)
     CROSS_BREAKS[name](bad)
-    res = schema.validate_record(bad)
+    res = guardrails.validate_record(bad)
     assert not res["valid"] and (res["cross_check_errors"] or res["schema_errors"]), name
 
 
 def test_hash_detects_any_edit():
     bad = copy.deepcopy(EXAMPLE)
     bad["verdict"]["decision"] = "Something else."
-    assert any("integrity" in e for e in schema.cross_check(bad))
+    assert any("integrity" in e for e in guardrails.cross_check(bad))

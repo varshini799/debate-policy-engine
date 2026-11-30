@@ -15,8 +15,8 @@ A user submits a contested question through a web form. A **Pro** agent and a **
 | # | Rule | How it is enforced | How it is proven |
 |---|------|--------------------|------------------|
 | I1 | The debate stops deterministically | Round count fixed at submit time (3–5). The loop counter lives in Step Functions state, not in the model. A model can't add a round. | `test_round_cap.py`: asks for 3 rounds with stubbed agents that always "want to continue", then asserts exactly 3 rounds and 6 turns. The schema also limits `rounds` to 3–5 items and each round to exactly 2 turns. |
-| I2 | The output is valid JSON that replays the full chain | `emit_decision_record` validates against [decision-record.schema.json](../schemas/decision-record.schema.json) plus cross-field checks before storing anything. An invalid record is never stored or emailed as valid. | `test_schema.py`: validates the example and a live record, and checks that 12+ malformed records are rejected. |
-| I3 | The judge can't win a side over on length alone | Per-turn character cap, side-blind scoring per turn, a rubric with no length credit, and a code-side bias check that rescores at equal length when it fires (section 8). | `test_length_bias.py` (code guard, stubbed) and `eval/length_bias_probe.py` (live Bedrock: a padded weak argument vs a short strong one). |
+| I2 | The output is valid JSON that replays the full chain | `emit_decision_record` validates against [decision-record.schema.json](../lambda/decision_record.schema.json) plus cross-field checks before storing anything. An invalid record is never stored or emailed as valid. | `test_schema.py`: validates the example and a live record, and checks that 12+ malformed records are rejected. |
+| I3 | The judge can't win a side over on length alone | Per-turn character cap, side-blind scoring per turn, a rubric with no length credit, and a code-side bias check that rescores at equal length when it fires (section 8). | `test_length_bias.py` (code guard, stubbed) and `scripts/live_tests.py bias` (live Bedrock: a padded weak argument vs a short strong one). |
 
 ---
 
@@ -114,11 +114,11 @@ Convergence does not depend on the agents agreeing. The round cap ends the debat
 
 ## 5. Tools and data contracts
 
-Full definitions: [decision-record.schema.json](../schemas/decision-record.schema.json) (all records) and [src/debate/tools.py](../src/debate/tools.py) (Bedrock tool specs).
+Full definitions: [decision-record.schema.json](../lambda/decision_record.schema.json) (all records) and [lambda/tools.py](../lambda/tools.py) (Bedrock tool specs).
 
 | Tool | Kind | Input | Output (`$defs`) | Never does |
 |------|------|-------|------------------|------------|
-| `lookup_evidence` | Code, mock corpus (`data/evidence_corpus.json`, ~40 items tagged by topic) | `claim: string` | `evidenceResult` (status FOUND / NO_EVIDENCE_FOUND / LOOKUP_ERROR / LOOKUP_LIMIT_REACHED) | raise an exception to the agent |
+| `lookup_evidence` | Code, mock corpus (`lambda/evidence_corpus.json`, ~40 items tagged by topic) | `claim: string` | `evidenceResult` (status FOUND / NO_EVIDENCE_FOUND / LOOKUP_ERROR / LOOKUP_LIMIT_REACHED) | raise an exception to the agent |
 | `score_argument` | Bedrock | `argument`, `evidence[]`, `opponent_previous?` | `argumentScore` (3 sub-scores 0–10, total 0–30) | see the side name or turn id |
 | `emit_decision_record` | Code (+ the Bedrock verdict text it is given) | `rounds[]`, `verdict` | `DecisionRecord` | store a record that fails validation |
 
@@ -142,7 +142,7 @@ DecisionRecord
 
 The schema forces: exactly PRO then CON in each round; at least one losing-side reason; `synthesis` present only for SYNTHESIS; closed objects (`additionalProperties: false`). Checks JSON Schema can't express run in code in `emit`: `len(rounds) == rounds_executed`, round numbers run 1..N, cited `evidence_ids` exist in that turn's lookups, `total` = sum of sub-scores, the verdict totals and outcome match the scores and the rule, and the hash matches.
 
-A worked example: [decision-record.example.json](../schemas/examples/decision-record.example.json) (hand-built and validated; the submission needs a real one from a deployed run).
+Examples: [good.json](../good.json) (a real record from the deployed stack, valid) and [bad.json](../bad.json) (the same record broken on purpose, rejected).
 
 ### DynamoDB layout (single table `Debates`)
 
@@ -215,7 +215,7 @@ Four layers, cheapest first:
 
 **Proof for grading:**
 - `tests/test_length_bias.py` (stubbed, runs in CI): the guard flags and rescores when it should, doesn't fire when it shouldn't, and truncation works.
-- `eval/length_bias_probe.py` (live Bedrock): scores a short, well-evidenced argument against the same weak argument padded to 3× length with filler and unsupported claims. Pass = the short one scores higher in every case of a 5-question set; results saved to `eval/results/`.
+- `scripts/live_tests.py bias` (live Bedrock): scores a short, well-evidenced argument against the same weak argument padded to 3× length with filler and unsupported claims. Pass = the short one scores higher in every case of a 5-question set; results saved to `results/`.
 
 ---
 
@@ -251,13 +251,13 @@ flowchart LR
 | `tests/test_round_cap.py`: stubbed Bedrock, rounds 3/4/5; exactly N rounds and 2N turns; rounds=6 and rounds=2 rejected at input | I1 | **G2**, R1, R3, R4 |
 | `tests/test_schema.py`: example + generated records pass; 12+ mutated records fail; cross-field checks fail on tampered totals/hash | I2 | **G2**, R1, R3 |
 | `tests/test_failure_handling.py`: lookup fault/corpus crash → `LOOKUP_ERROR` "no evidence found"; invalid output → REPAIRED; twice invalid → FALLBACK; invented evidence rejected; transient error retried; SES failure tolerated; invalid record never stored; chaos at every fault point | error recovery, malformed output | G1, R2, bonus +3 |
-| `tests/test_api.py`: 11 bad inputs rejected; trimming; status/audit/validate endpoints | input guardrail | G1 |
-| `tests/test_limits.py`: 3rd lookup → LIMIT_REACHED; 5th model call forced to submit; truncation | resource limits | R4 |
-| `tests/test_length_bias.py` + `eval/length_bias_probe.py` | I3 | R1 |
-| `tests/test_state_machine.py`: the ASL Choice compares to `cap`; every Task has Retry and Catch | determinism in the deployed path | G2, bonus +4 |
+| `tests/test_guardrails.py`: 11 bad inputs rejected; trimming; status/audit/validate endpoints | input guardrail | G1 |
+| `tests/test_failure_handling.py`: 3rd lookup → LIMIT_REACHED; 5th model call forced to submit; truncation | resource limits | R4 |
+| `tests/test_length_bias.py` + `scripts/live_tests.py bias` | I3 | R1 |
+| `tests/test_round_cap.py`: the ASL Choice compares to `cap`; every Task has Retry and Catch | determinism in the deployed path | G2, bonus +4 |
 | `scripts/live_tests.py chaos`: one live run per fault point, plus all at once | invariant holds under faults | bonus +3 |
-| `tests/test_concurrency.py` (8 local) + `scripts/live_tests.py load` (5 live): every record valid, each has exactly its requested rounds | determinism under load | bonus +2 |
-| `submission/decision-record.json` + `submission/audit-log.json` from a real deployed run | submission items | §8 |
+| `tests/test_round_cap.py` (8 local) + `scripts/live_tests.py load` (5 live): every record valid, each has exactly its requested rounds | determinism under load | bonus +2 |
+| `good.json` + `audit.json` from a real deployed run | submission items | §8 |
 
 Tests run with `pytest` and a stub Bedrock client, so they need no AWS account. The live probes are separate scripts.
 

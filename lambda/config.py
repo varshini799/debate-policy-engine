@@ -1,4 +1,4 @@
-"""Every resource cap in one place. The values are copied into each decision record (record.limits)."""
+"""Every resource cap in one place. The values are copied into each decision record (record "limits")."""
 import os
 
 MODEL_ID = os.environ.get("MODEL_ID", "us.anthropic.claude-sonnet-4-6")

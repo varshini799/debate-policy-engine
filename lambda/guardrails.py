@@ -1,30 +1,130 @@
-"""Validation of the decision record and its parts.
+"""Guardrails: every check that stands between the user, the AI and the stored decision.
 
-validate()      -> JSON Schema errors (decision-record.schema.json)
-cross_check()   -> rules JSON Schema cannot express (counts, sums, the verdict rule, the hash)
+INPUT (before anything reaches the AI)
+  validate_input()   question 10-300 chars with real words, rounds 3-5, valid email, no unknown fields
+  INJECTION          rejects "ignore previous instructions"-style prompt injection
+  redact_secrets()   removes AWS access keys, secret keys, API keys, private keys and passwords
+
+OUTPUT (before anything the AI wrote is stored or emailed)
+  redact_secrets()   applied again to every argument, score rationale and verdict
+  validate()         JSON Schema check of each part (argument, score, verdict) -> repair -> fallback
+  cross_check()      rules a schema can't express (counts, sums, the decision rule, cited evidence, hash)
+  validate_record()  validate() + cross_check() on the whole decision record; invalid = never stored
+
+Other guardrails live where they act: the round cap in workflow.py + agent.py, per-turn limits in
+agent.py, the length-bias check in judge.py.
 """
 import functools
 import hashlib
 import json
+import re
 from pathlib import Path
 
+import config
 from jsonschema import Draft202012Validator, FormatChecker
 
-from . import config
+SCHEMA_FILE = Path(__file__).resolve().parent / "decision_record.schema.json"
 
-_HERE = Path(__file__).resolve().parent
-_CANDIDATES = [
-    _HERE / "schemas" / "decision-record.schema.json",              # inside the Lambda bundle
-    _HERE.parent.parent / "schemas" / "decision-record.schema.json",  # repo checkout
+
+class ValidationError(ValueError):
+    pass
+
+
+# ------------------------------------------------------------------ secrets (input AND output)
+
+SECRET_PATTERNS = [
+    re.compile(r"\b(AKIA|ASIA)[0-9A-Z]{16}\b"),                                 # AWS access key id
+    re.compile(r"(?i)aws_?secret_?access_?key\s*[=:]\s*\S+"),                    # AWS secret key
+    re.compile(r"(?i)\b(api[_-]?key|secret|token|password|passwd)\s*[=:]\s*\S+"),  # key=value secrets
+    re.compile(r"\bsk-[A-Za-z0-9_-]{20,}\b"),                                    # provider API keys
+    re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----"),
 ]
+REDACTED = "[redacted]"
 
+
+def redact_secrets(text):
+    """Replace anything that looks like a credential with [redacted]. Returns (text, count)."""
+    if not isinstance(text, str):
+        return text, 0
+    count = 0
+    for p in SECRET_PATTERNS:
+        text, n = p.subn(REDACTED, text)
+        count += n
+    return text, count
+
+
+def redact_all(obj):
+    """redact_secrets() on every string inside a dict/list. Returns (obj, count)."""
+    if isinstance(obj, str):
+        return redact_secrets(obj)
+    if isinstance(obj, list):
+        out, total = [], 0
+        for v in obj:
+            v, n = redact_all(v)
+            out.append(v)
+            total += n
+        return out, total
+    if isinstance(obj, dict):
+        out, total = {}, 0
+        for k, v in obj.items():
+            v, n = redact_all(v)
+            out[k] = v
+            total += n
+        return out, total
+    return obj, 0
+
+
+# ------------------------------------------------------------------ input
+
+INJECTION = re.compile(
+    r"(?i)(ignore|disregard|forget)\s+(all\s+|any\s+|the\s+)?(previous|prior|above|earlier)\s+(instructions|rules|prompts?)"
+    r"|\b(system prompt|you are now|act as (the )?judge|declare .* (the )?winner)\b")
+EMAIL_RE = re.compile(r"[^@\s]+@[^@\s]+\.[a-z]{2,}")
+
+
+def validate_input(body):
+    """Input guardrail for POST /debates. Returns (clean_input, errors, secrets_redacted)."""
+    if not isinstance(body, dict):
+        return None, ["body must be a JSON object"], 0
+    clean = {}
+    for k, v in body.items():
+        if isinstance(v, str):
+            v = re.sub(r"\s+", " ", v).strip()
+            if k == "context" and not v:
+                continue
+        clean[k] = v
+    if isinstance(clean.get("rounds_requested"), str) and clean["rounds_requested"].isdigit():
+        clean["rounds_requested"] = int(clean["rounds_requested"])
+    if isinstance(clean.get("email"), str):
+        clean["email"] = clean["email"].lower()
+
+    errors = validate(clean, "debateInput")
+    q = clean.get("question")
+    if isinstance(q, str) and len(re.findall(r"[A-Za-z]", q)) < 5:
+        errors.append("question: must contain words")
+    for field in ("question", "context"):
+        if isinstance(clean.get(field), str) and INJECTION.search(clean[field]):
+            errors.append(f"{field}: looks like an attempt to override the debate instructions")
+    if isinstance(clean.get("email"), str) and not EMAIL_RE.fullmatch(clean["email"]):
+        errors.append("email: not a valid address")
+    if errors:
+        return None, errors, 0
+
+    redacted = 0
+    for field in ("question", "context"):
+        if field in clean:
+            clean[field], n = redact_secrets(clean[field])
+            redacted += n
+    if clean.get("fault_injection") and not config.faults_enabled():
+        clean.pop("fault_injection")  # silently ignored unless the stack enables faults
+    return clean, [], redacted
+
+
+# ------------------------------------------------------------------ output: schema, cross-checks, hash
 
 @functools.lru_cache(maxsize=1)
 def record_schema() -> dict:
-    for p in _CANDIDATES:
-        if p.exists():
-            return json.loads(p.read_text())
-    raise FileNotFoundError("decision-record.schema.json not found")
+    return json.loads(SCHEMA_FILE.read_text())
 
 
 @functools.lru_cache(maxsize=None)

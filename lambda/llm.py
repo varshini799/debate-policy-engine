@@ -2,7 +2,7 @@
 
 Tests pass a fake object with the same `converse()` method.
 """
-from . import config
+import config
 
 
 class TransientError(Exception):

@@ -22,7 +22,7 @@ rm -rf cdk.out        # stale synth output would fail the template-drift test
 python -m pytest -q   # never deploy a build that fails its own invariant tests
 
 npx --yes aws-cdk@latest synth -q -c sender_email="$SENDER" -c faults="${FAULTS:-true}" >/dev/null
-python -m pytest -q tests/test_state_machine.py
+python -m pytest -q tests/test_round_cap.py -k synthesized_definition   # deployed state machine == workflow.py
 
 TMP=$(mktemp -d)
 python - "$STACK" <<'PY' | while read -r src packaging key; do

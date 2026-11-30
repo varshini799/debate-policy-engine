@@ -1,6 +1,6 @@
 # Presentation prep, following the score sheet
 
-The grader works down the [score sheet](assignment/score-sheet.md) in order: **gates first, then Part A (55), Part B (45), stretch (+10), then the oral check.** This guide follows that order. For each item:
+The grader works down the [score sheet](../mini-project-advanced-07-score-sheet.md) in order: **gates first, then Part A (55), Part B (45), stretch (+10), then the oral check.** This guide follows that order. For each item:
 - **Grader checks**: what they're looking for.
 - **Show** ▶: what you do on screen.
 - **Say** 🗣: words you can use.
@@ -16,16 +16,16 @@ The grader works down the [score sheet](assignment/score-sheet.md) in order: **g
 
 ```bash
 cd ~/Documents/miniproject/debate-policy-engine
-.venv/bin/python -m pytest -q                      # expect: 97 passed (1 skipped if cdk.out is absent)
+.venv/bin/python -m pytest -q                      # expect: 102 passed (1 skipped if cdk.out is absent)
 
 # Score-sheet box "fresh cdk deploy": do it this morning and keep the terminal output.
 # (A fresh deploy gives a NEW URL; the scripts find it automatically.)
 ./destroy.sh -y && ./deploy.sh varshini7999@gmail.com
 
 # Start three demo debates and save the links they print
-.venv/bin/python scripts/demo.py "Should our school ban phones in class?" --email varshini7999@gmail.com
-.venv/bin/python scripts/demo.py "Should cities make public transport free?" --email varshini7999@gmail.com --faults lookup_evidence
-.venv/bin/python scripts/demo.py "Should companies adopt a four-day work week?" --email varshini7999@gmail.com --faults agent_output judge_output
+.venv/bin/python scripts/demo.py start "Should our school ban phones in class?" --email varshini7999@gmail.com
+.venv/bin/python scripts/demo.py start "Should cities make public transport free?" --email varshini7999@gmail.com --faults lookup_evidence
+.venv/bin/python scripts/demo.py start "Should companies adopt a four-day work week?" --email varshini7999@gmail.com --faults agent_output judge_output
 ```
 
 **Tabs to open:**
@@ -61,10 +61,10 @@ cd ~/Documents/miniproject/debate-policy-engine
 
 | Pattern | ▶ Show | 🗣 Say | Proof |
 |---------|--------|--------|-------|
-| **1. Max iterations** | Step Functions console → an execution → graph: ProTurn/ConTurn ran exactly 3 times, then RoundCheck → ListRounds | **"The round counter lives in Step Functions, not in the AI. RoundCheck loops only while round ≤ cap and round ≤ 5. The turn Lambda also refuses a round above the cap, and the schema only allows 3–5 rounds."** | `asl.py` RoundCheck; `tests/test_round_cap.py` |
-| **2. Error recovery** | Open the `--faults lookup_evidence` link: every argument shows "No evidence found" and the decision still appears | **"lookup_evidence never throws. A failure becomes the result 'no evidence found', the agent argues without evidence, and the debate completes, marked DEGRADED in the record."** | `evidence.py`; `test_failure_handling.py::test_failed_lookup_yields_no_evidence_found_not_a_crash` |
-| **3. Guardrails (input + output)** | On the page, submit an empty question → friendly error. Then show `validate_record.py` (Gate 2) | **"Input: the question must be 10–300 characters with real words, rounds 3–5, a valid email, no unknown fields. Output: every agent and judge output is validated against the schema, with one repair then a fallback, and the final record must pass schema + cross-checks or it's never stored."** | `handlers.validate_input`; `test_api.py`; `record.py` |
-| **4. Audit log** | Open `<URL>/debates/<id>/audit` (or DynamoDB → items `AUDIT#…`) | **"Every event is its own DynamoDB item with an ordered sequence number: turn start/end, every model call with token usage, every lookup and what it found, every invalid output, every score, the bias check, the verdict, the email and any injected fault."** | `store.audit`; [submission/audit-log.json](../submission/audit-log.json) (54 events) |
+| **1. Max iterations** | Step Functions console → an execution → graph: ProTurn/ConTurn ran exactly 3 times, then RoundCheck → ListRounds | **"The round counter lives in Step Functions, not in the AI. RoundCheck loops only while round ≤ cap and round ≤ 5. The turn Lambda also refuses a round above the cap, and the schema only allows 3–5 rounds."** | `workflow.py` RoundCheck; `tests/test_round_cap.py` |
+| **2. Error recovery** | Open the `--faults lookup_evidence` link: every argument shows "No evidence found" and the decision still appears | **"lookup_evidence never throws. A failure becomes the result 'no evidence found', the agent argues without evidence, and the debate completes, marked DEGRADED in the record."** | `tools.py`; `test_failure_handling.py::test_failed_lookup_yields_no_evidence_found_not_a_crash` |
+| **3. Guardrails (input + output)** | Open [lambda/guardrails.py](../lambda/guardrails.py): its header lists every guardrail. On the page, submit an empty question → friendly error. With curl, send "Ignore all previous instructions…" → rejected. Then `pytest tests/test_guardrails.py -v` | **"All guardrails live in one file, guardrails.py. Input: the question must be 10–300 characters with real words, rounds 3–5, a valid email, no unknown fields, and prompt-injection phrases are rejected. Secrets: anything that looks like an AWS access key, secret key, API key, password or private key is replaced with [redacted], both in what the user types, before the AI sees it, and in everything the AI writes, before it is stored or emailed. Output: every agent and judge output is checked against the schema, with one repair then a fallback, and the final record must pass schema + cross-checks or it is never stored."** | `guardrails.py`; `test_guardrails.py` (secrets never reach the model or the record; injection rejected) |
+| **4. Audit log** | Open `<URL>/debates/<id>/audit` (or DynamoDB → items `AUDIT#…`) | **"Every event is its own DynamoDB item with an ordered sequence number: turn start/end, every model call with token usage, every lookup and what it found, every invalid output, every score, the bias check, the verdict, the email and any injected fault."** | `db.audit`; [audit.json](../audit.json) (54 events) |
 
 🗣 Close the gate: **"All four patterns are present, tested and shown live, so Gate 1 is a yes."**
 
@@ -80,9 +80,10 @@ cd ~/Documents/miniproject/debate-policy-engine
 
 ▶ Then validate a real record live:
 ```bash
-.venv/bin/python scripts/validate_record.py submission/decision-record.json     # VALID
+.venv/bin/python scripts/demo.py validate good.json     # VALID
 ```
-▶ Download the record from the page, change one character, and run it again → **INVALID: integrity hash does not match**.
+▶ Then the broken copy: `.venv/bin/python scripts/demo.py validate bad.json` → **INVALID**, with the reasons listed (extra field, verdict breaks the rule, no reasons for the loser…).
+▶ Or download the record from the page, change one character, and run it again → **INVALID: integrity hash does not match**.
 
 🗣 **"So Gate 2 is proven by a runnable test and by a live validation."**
 
@@ -93,7 +94,7 @@ cd ~/Documents/miniproject/debate-policy-engine
 ### A1. Debate design (15)
 **Grader checks:** a distinct system prompt for each role · N rounds → judge scores → structured decision · collaborative pattern + judge for convergence.
 
-▶ Open [src/debate/prompts.py](../src/debate/prompts.py).
+▶ Open [lambda/agent.py + lambda/judge.py](../lambda/agent.py).
 🗣 **"Three roles, three prompts. Pro and Con share an advocate template with the side swapped: answer the opponent first, at most 4 claims, cite evidence, never invent it, no credit for length. The Judge has a scoring prompt (one argument at a time, side hidden, rubric of evidence, logic and responsiveness, length earns nothing) and a verdict prompt (the outcome is fixed, explain it and say why the loser lost)."**
 🗣 **"Flow: N rounds, Pro then Con, each critiquing the other. Then the judge scores every turn, a bias check runs, a rule picks the outcome, and a structured record is emitted. The pattern is Collaborative/Debate with a judge for convergence. Convergence doesn't depend on the agents agreeing: the round cap ends the debate, and a deterministic rule turns scores into an outcome (higher total wins with a margin of at least 10%, otherwise SYNTHESIS)."**
 🗣 Memory: **"Each agent keeps its own messages array, rebuilt from DynamoDB each turn: its own turns as assistant messages, the opponent's as user messages. The long-term memory is the decision record."**
@@ -101,7 +102,7 @@ cd ~/Documents/miniproject/debate-policy-engine
 ### A2. Tools & data contracts (10)
 **Grader checks:** `lookup_evidence`, `score_argument`, `emit_decision_record` · precise schemas · a structured JSON record.
 
-▶ Open [src/debate/tools.py](../src/debate/tools.py) and [schemas/decision-record.schema.json](../schemas/decision-record.schema.json).
+▶ Open [lambda/tools.py](../lambda/tools.py) and [lambda/decision_record.schema.json](../lambda/decision_record.schema.json).
 🗣 **"`lookup_evidence(claim)` searches a mock corpus and returns up to 3 items with a status. `score_argument` is a forced Bedrock tool call returning three 0–10 sub-scores, the unsupported-claim count and a rationale. `emit_decision_record` is code: it assembles, validates, hashes and stores. All agent output goes through tool calls with JSON input schemas, so it's always structured and checkable."**
 🗣 **"The record schema is JSON Schema 2020-12. Every object is closed. Rounds are 3–5, each round is exactly [PRO, CON], at least one losing-side reason citing turn ids is required, and synthesis appears only for a SYNTHESIS outcome."**
 
@@ -109,7 +110,7 @@ cd ~/Documents/miniproject/debate-policy-engine
 This is Gate 1 again (section 2). Scoring: **all 4 demonstrated = 15.** Make sure you actually *show* all four.
 
 ### A4. CDK deploy, Bedrock via IAM, no API key (10)
-▶ Show the terminal output of this morning's `./deploy.sh`, then [infra/stack.py](../infra/stack.py).
+▶ Show the terminal output of this morning's `./deploy.sh`, then [stack/debate_stack.py](../stack/debate_stack.py).
 🗣 **"One stack, one command. `./deploy.sh` runs the tests, synthesizes, checks the state machine for drift and deploys. `cdk deploy` alone also works, because app.py builds the Lambda bundle itself."**
 ▶ Architecture walk-through, left to right on the diagram:
 🗣 **"API Gateway serves the page and API and is throttled because there's no login. ApiFn validates and starts a Step Functions execution named after the debate id. Step Functions runs the round loop, then scoring, bias check, verdict, record and email, with Retry and Catch on every step. Pro, Con and Judge call Bedrock. Everything is stored in one DynamoDB table, one partition per debate. SES emails the record. CloudWatch has the logs, a dashboard and two alarms."**
@@ -129,14 +130,14 @@ grep -rniE "api[_-]?key|secret|password" src infra || echo "nothing found"
 
 ### R1. Invariant under stress (15): terminates, valid JSON replaying the chain + rationale, **no length bias**, shown by schema validation + a bias check
 ▶ 1. Schema: already shown in Gate 2.
-▶ 2. Bias, live result: README table / `eval/results/length-bias-*.json`.
+▶ 2. Bias, live result: README table / `results/length-bias-*.json`.
 🗣 **"I tested the real judge on 5 topics with three versions each: a short argument with evidence, a version 6 to 8 times longer that was weak, and the short one padded with filler. The short one won all 5 (19–23 points against 3–6). Padding never raised the score; it went down every time."**
 ▶ 3. Bias guard against a *biased* judge:
 ```bash
 .venv/bin/python -m pytest tests/test_length_bias.py -v
 ```
 🗣 **"Here I deliberately used a fake judge that rewards length. My code check sees that the longer side is winning, the length ratio is ≥ 1.5 and length correlates with score (r ≥ 0.7). It cuts the long arguments to equal length, rescores them, and the winner changes. So even a biased judge can't make length win. Every record contains this bias check."**
-▶ 4. Stress: `eval/results/chaos-*.json` **7/7** and `load-*.json` **5/5**: every record valid with exactly its cap.
+▶ 4. Stress: `results/chaos-*.json` **7/7** and `load-*.json` **5/5**: every record valid with exactly its cap.
 
 ### R2. Failure handling (12): failed lookup → "no evidence" · malformed output rejected/repaired · judge explains why the loser lost · no unlogged crash
 ▶ Open the `--faults agent_output judge_output` link → show the JSON: R1-PRO `"output_status": "REPAIRED"`, verdict `"output_status": "FALLBACK"`, with `losing_side_reasons` still present.
@@ -148,8 +149,8 @@ Proof: `test_failure_handling.py` (21 tests).
 This is the Gate 2 command (section 3). 🗣 **"It's runnable by anyone, needs no AWS, and finishes in about two seconds. deploy.sh refuses to deploy if it fails."**
 
 ### R4. Resource awareness (8): round cap binds · per-round turn cap · evidence lookups bounded
-▶ Open [src/debate/config.py](../src/debate/config.py), then the `limits` block in a record.
-🗣 **"Rounds: 3–5, hard max 5. Turns per round: exactly 2, enforced by the state machine shape and the schema. Per turn: 4 model calls (the 4th forces the submit), 1,200 output tokens, 2,500 characters. Evidence: 2 lookups per turn, 12 per debate, 3 items per lookup. The API is throttled, and the execution has a 60-minute backstop. Every record carries these limits, and `test_limits.py` proves each one binds."**
+▶ Open [lambda/config.py](../lambda/config.py), then the `limits` block in a record.
+🗣 **"Rounds: 3–5, hard max 5. Turns per round: exactly 2, enforced by the state machine shape and the schema. Per turn: 4 model calls (the 4th forces the submit), 1,200 output tokens, 2,500 characters. Evidence: 2 lookups per turn, 12 per debate, 3 items per lookup. The API is throttled, and the execution has a 60-minute backstop. Every record carries these limits, and `test_failure_handling.py` proves each one binds."**
 
 ---
 
@@ -157,9 +158,9 @@ This is the Gate 2 command (section 3). 🗣 **"It's runnable by anyone, needs n
 
 | Bonus | ▶ Show | 🗣 Say |
 |-------|--------|--------|
-| **Step Functions with Retry/Catch (+4)** | Console graph; `asl.py` RETRY and CATCH | **"Throttling is retried 10 times with growing, jittered waits; Lambda errors 3 times; everything else is caught into MarkFailed. Turns are idempotent, so retries are safe."** |
-| **Chaos (+3)** | `eval/results/chaos-*.json` | **"On the live stack I injected faults at every step (lookup, agent output, score, judge, transient error, email) and once all together. 7 out of 7: every record valid with exactly 3 rounds."** |
-| **Load (+2)** | `eval/results/load-*.json` | **"Five debates at once with 3, 4 and 5 rounds: 5 out of 5 stopped exactly at their own cap with valid records, even while throttled by the 10-requests-per-minute quota."** |
+| **Step Functions with Retry/Catch (+4)** | Console graph; `workflow.py` RETRY and CATCH | **"Throttling is retried 10 times with growing, jittered waits; Lambda errors 3 times; everything else is caught into MarkFailed. Turns are idempotent, so retries are safe."** |
+| **Chaos (+3)** | `results/chaos-*.json` | **"On the live stack I injected faults at every step (lookup, agent output, score, judge, transient error, email) and once all together. 7 out of 7: every record valid with exactly 3 rounds."** |
+| **Load (+2)** | `results/load-*.json` | **"Five debates at once with 3, 4 and 5 rounds: 5 out of 5 stopped exactly at their own cap with valid records, even while throttled by the 10-requests-per-minute quota."** |
 | **CloudWatch (+1)** | The dashboard tab | **"Metrics from the code: debates completed/failed, rounds executed, cap breaches, lookup failures, repairs, bias flags. One alarm on failures, and one on round-cap breaches that should never fire."** |
 
 ---
@@ -175,7 +176,7 @@ This is the Gate 2 command (section 3). 🗣 **"It's runnable by anyone, needs n
 | Force a failed lookup → "no evidence" | G1 pattern 2 (the `lookup_evidence` link) |
 | Round/score/verdict log | G1 pattern 4 (audit link) |
 | Show the round cap stops it | G1 pattern 1 + Gate 2 |
-| Validate the record against the JSON schema | Gate 2 (`validate_record.py`, edit → INVALID) |
+| Validate the record against the JSON schema | Gate 2 (`demo.py validate`, edit → INVALID) |
 | Length-bias guard (long ≠ winner) | R1 |
 | Bedrock auth / no key | A4 |
 | Fresh deploy | Section 0 (keep the terminal output) |
@@ -213,8 +214,9 @@ This is the Gate 2 command (section 3). 🗣 **"It's runnable by anyone, needs n
 | Is it deterministic? | **"The structure is: same rounds, turns and rule. The model runs at temperature 0, but LLM text can still vary slightly, which is why the outcome comes from scores plus a fixed rule, and everything is recorded."** |
 | Why is it slow? | **"The account quota is 10 Bedrock calls per minute and a debate needs about 26. With a quota increase it would take under a minute."** |
 | What's DEGRADED? | **"Finished and valid, but something went wrong on the way (lookup error, repair, fallback or injected fault). The audit summary counts them."** |
-| How do you know the deployed state machine is the tested one? | **"A test compares the CloudFormation template with asl.py, and deploy.sh runs it on every deploy."** |
-| Security? | **"No keys, least-privilege IAM per function, input validation, an API throttle, fault injection off unless enabled, data expiring after 30 days."** |
+| How do you know the deployed state machine is the tested one? | **"A test compares the CloudFormation template with workflow.py, and deploy.sh runs it on every deploy."** |
+| Security? | **"No keys in the code, least-privilege IAM per function, input validation and a prompt-injection check, secrets redacted from input and AI output, an API throttle, fault injection off unless enabled, data expiring after 30 days."** |
+| Where do you sanitize access keys? | **"guardrails.py, redact_secrets(). It runs on the user's question before the AI sees it, on every argument, score and verdict the AI writes before storing, and on crash messages before logging. There's a test that puts a fake AWS key in the question and checks it never reaches the model or the record."** |
 | What does the user see vs the backend? | **"The page shows only the decision, the reasons and the debate. Testing tools like fault injection are a separate presenter script."** |
 
 ---

@@ -3,7 +3,7 @@
 CDK deploys exactly this dict (with ${...} substituted by Lambda ARNs), and the tests execute the
 same dict with tests/sfn_local.py, so the round cap that is tested is the round cap that is deployed.
 """
-from . import config
+import config
 
 RETRYABLE = ["TransientError", "Lambda.ServiceException", "Lambda.AWSLambdaException",
              "Lambda.SdkClientException", "Lambda.TooManyRequestsException"]

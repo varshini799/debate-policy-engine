@@ -1,14 +1,53 @@
-"""Judge: score_argument (per turn, side-blind), the length-bias check, and the verdict.
+"""Judge agent: score_argument (per turn, side-blind), the length-bias check, and the verdict.
 
-The OUTCOME is decided by code (schema.outcome_for) from the totals. The LLM only explains it.
+Brain   : JUDGE_SCORE and JUDGE_VERDICT system prompts (below)
+Tools   : submit_score, submit_verdict (tools.py)
+Rule    : the OUTCOME is decided by code (guardrails.outcome_for); the AI only explains it
+Guards  : side labels removed before scoring, one repair then fallback, secrets redacted,
+          length-bias check rescoring at equal length (bias_check)
+Record  : emit_decision_record() assembles, validates (guardrails), hashes and stores the decision record
 """
 import re
 import statistics
 
-from . import config, prompts, schema
-from .agents import truncate
-from .llm import PermanentError, tool_uses, usage_of
-from .tools import ROLE_TOOLS
+import config
+import guardrails
+import tools
+from agent import truncate
+from db import now_iso
+from llm import PermanentError, tool_uses, usage_of
+
+JUDGE_SCORE = """You are an impartial debate judge. You score ONE argument at a time.
+You are not told which side wrote it, and you must not guess or reward a side.
+
+Score each from 0 to 10:
+- evidence_support: claims are backed by the listed evidence, and that evidence really says what is claimed.
+  Claims with no evidence, or evidence that does not match, lower this score.
+- logical_coherence: the conclusion follows from the claims; no contradictions or leaps.
+- responsiveness: the argument engages the strongest point of the previous argument it answers.
+  For an opening argument (nothing to answer), score how clearly it frames the question.
+
+Count unsupported_claims (claims with no matching evidence).
+
+Bias rules: length earns nothing. Do not reward more words, more claims, repetition, rhetoric or confident tone.
+A short argument with one well-supported point should outscore a long argument with many unsupported points.
+Judge only the content shown. Call submit_score."""
+
+JUDGE_VERDICT = """You are the impartial judge writing the verdict of a structured debate.
+The outcome has ALREADY been decided by code from the per-turn scores, using this rule:
+"{rule}"
+
+Question: "{question}"
+Outcome: {outcome}   PRO total: {pro}   CON total: {con}   Margin: {margin}%
+Losing (or weaker) side: {loser}
+
+Write:
+- decision: the recommendation in plain words, consistent with the outcome.
+- rationale: why the scores came out this way, naming the turns that mattered.
+- losing_side_reasons: why {loser} lost; each reason cites the turn_ids it refers to.
+- decisive_turns: the 1-4 turn_ids that most decided the result.
+- synthesis: ONLY if the outcome is SYNTHESIS: a combined recommendation and what it takes from each side.
+Do not change the outcome. Do not reward length. Call submit_verdict."""
 
 _SIDE_WORDS = re.compile(r"\b(PRO|CON|Pro|Con|pro side|con side)\b")
 
@@ -57,7 +96,7 @@ def score_argument(turn: dict, opponent_prev: dict | None, llm, *, debate_id=Non
         return _zero_score(turn, "The turn had no valid argument, so it scores 0 by rule.")
     messages = [{"role": "user", "content": [{"text": scoring_message(turn, opponent_prev, text_override, known)}]}]
     for attempt in (1, 2):
-        resp = llm.converse(prompts.JUDGE_SCORE, messages, ROLE_TOOLS["JUDGE_SCORE"], tool_choice="submit_score",
+        resp = llm.converse(JUDGE_SCORE, messages, tools.ROLE_TOOLS["JUDGE_SCORE"], tool_choice="submit_score",
                             max_tokens=config.MAX_OUTPUT_TOKENS_JUDGE)
         uses = [u for u in tool_uses(resp) if u["name"] == "submit_score"]
         raw = dict(uses[0].get("input") or {}) if uses else {}
@@ -69,13 +108,13 @@ def score_argument(turn: dict, opponent_prev: dict | None, llm, *, debate_id=Non
                          **usage_of(resp)})
         score = {"turn_id": turn["turn_id"], "side": turn["side"], **{k: raw.get(k) for k in
                  ("evidence_support", "logical_coherence", "responsiveness", "unsupported_claims")},
-                 "rationale": str(raw.get("rationale", ""))[:600] or "(no rationale)",
+                 "rationale": guardrails.redact_secrets(str(raw.get("rationale", ""))[:600])[0] or "(no rationale)",
                  "output_status": "VALID" if attempt == 1 else "REPAIRED"}
         try:
             score["total"] = score["evidence_support"] + score["logical_coherence"] + score["responsiveness"]
         except TypeError:
             score["total"] = -1
-        errs = schema.validate(score, "argumentScore")
+        errs = guardrails.validate(score, "argumentScore")
         if not errs:
             return score
         if store:
@@ -184,12 +223,12 @@ def bias_check(debate_id, store, llm):
             new[t["turn_id"]] = s
         p2, c2 = totals(new.values())
         p1, c1 = totals(scores)
-        changed = schema.outcome_for(p1, c1) != schema.outcome_for(p2, c2)
+        changed = guardrails.outcome_for(p1, c1) != guardrails.outcome_for(p2, c2)
         bc |= {"action": "RESCORED_EQUAL_LENGTH",
                "rescored_totals": {"pro_total": p2, "con_total": c2, "winner_changed": changed},
                "note": (f"Flagged: {longer} was longer (ratio {ratio}) and length correlated with score (r={r}). "
                         f"{longer}'s turns were cut to {target} characters and rescored; the verdict uses the rescored totals.")[:400]}
-    errs = schema.validate(bc, "biasCheck")
+    errs = guardrails.validate(bc, "biasCheck")
     if errs:
         raise PermanentError(f"bias_check invalid: {errs[:3]}")
     store.put(debate_id, "BIAS", bc)
@@ -238,7 +277,7 @@ def _fallback_explanation(outcome, loser, pro, con, scores, turns):
 
 
 def _check_verdict(v, turn_ids):
-    errs = schema.validate(v, "verdict")
+    errs = guardrails.validate(v, "verdict")
     for r in v.get("losing_side_reasons") or []:
         for tid in (r.get("turn_ids") or []) if isinstance(r, dict) else []:
             if tid not in turn_ids:
@@ -260,8 +299,8 @@ def verdict(debate_id, store, llm, faults=()):
     if bc is None:
         raise PermanentError("bias check must run before the verdict")
     pro, con = effective_totals(scores, bc)
-    outcome = schema.outcome_for(pro, con)
-    margin = schema.margin_pct(pro, con)
+    outcome = guardrails.outcome_for(pro, con)
+    margin = guardrails.margin_pct(pro, con)
     loser = losing_side(outcome, pro, con, scores)
     turn_ids = [t["turn_id"] for t in turns]
     base = {"outcome": outcome, "decision_rule": config.DECISION_RULE, "pro_total": pro, "con_total": con,
@@ -273,7 +312,7 @@ def verdict(debate_id, store, llm, faults=()):
         f"logic {by_id[t['turn_id']]['logical_coherence']}, responsiveness {by_id[t['turn_id']]['responsiveness']}, "
         f"unsupported claims {by_id[t['turn_id']]['unsupported_claims']}). Judge note: {by_id[t['turn_id']]['rationale']}\n"
         f"   Argument: {t['argument']['text'][:700]}" for t in turns)
-    system = prompts.JUDGE_VERDICT.format(rule=config.DECISION_RULE, question=meta["input"]["question"],
+    system = JUDGE_VERDICT.format(rule=config.DECISION_RULE, question=meta["input"]["question"],
                                           outcome=outcome, pro=pro, con=con, margin=margin, loser=loser)
     if outcome == "SYNTHESIS":
         system += ("\nThe outcome is SYNTHESIS, so the synthesis field is REQUIRED: recommendation, "
@@ -281,7 +320,7 @@ def verdict(debate_id, store, llm, faults=()):
     messages = [{"role": "user", "content": [{"text": f"SCORES AND ARGUMENTS:\n{table}\n\nBias check: {bc['note']}"}]}]
     v = None
     for attempt in (1, 2):
-        resp = llm.converse(system, messages, ROLE_TOOLS["JUDGE_VERDICT"], tool_choice="submit_verdict",
+        resp = llm.converse(system, messages, tools.ROLE_TOOLS["JUDGE_VERDICT"], tool_choice="submit_verdict",
                             max_tokens=1200)
         uses = [u for u in tool_uses(resp) if u["name"] == "submit_verdict"]
         raw = dict(uses[0].get("input") or {}) if uses else {}
@@ -291,8 +330,9 @@ def verdict(debate_id, store, llm, faults=()):
         store.audit(debate_id, "verdict", "JUDGE", "MODEL_CALL", {"attempt": attempt, "fault_injected": injected, **usage_of(resp)})
         if outcome != "SYNTHESIS":
             raw.pop("synthesis", None)
-        cand = base | {k: raw[k] for k in ("decision", "rationale", "losing_side_reasons", "decisive_turns", "synthesis")
-                       if k in raw} | {"output_status": "VALID" if attempt == 1 else "REPAIRED"}
+        explained, _ = guardrails.redact_all({k: raw[k] for k in ("decision", "rationale", "losing_side_reasons",
+                                                                  "decisive_turns", "synthesis") if k in raw})
+        cand = base | explained | {"output_status": "VALID" if attempt == 1 else "REPAIRED"}
         for k, n in (("decision", 600), ("rationale", 1500)):
             if isinstance(cand.get(k), str):
                 cand[k] = cand[k][:n]
@@ -319,3 +359,64 @@ def verdict(debate_id, store, llm, faults=()):
                 {"outcome": outcome, "pro_total": pro, "con_total": con, "margin_pct": margin,
                  "losing_side": loser, "output_status": v["output_status"]})
     return v
+
+
+# ---------------------------------------------------------------- the decision record
+
+class RecordInvalid(PermanentError):
+    pass
+
+
+def assemble(debate_id: str, store) -> dict:
+    meta = store.meta(debate_id)
+    cap = int(meta["cap"])
+    turns = store.turns(debate_id)
+    rounds = []
+    for n in sorted({int(t["turn_id"][1]) for t in turns}):
+        rounds.append({"round_number": n,
+                       "turns": [t for t in turns if int(t["turn_id"][1]) == n]})
+    scores = sorted(store.query(debate_id, "SCORE#"),
+                    key=lambda s: (int(s["turn_id"][1]), s["side"] != "PRO"))
+    audit = store.audit_log(debate_id)
+    evs = [e for t in turns for e in t["evidence"]]
+    repairs = (sum(t["output_status"] == "REPAIRED" for t in turns)
+               + sum(s["output_status"] == "REPAIRED" for s in scores))
+    fallbacks = (sum(t["output_status"] == "FALLBACK" for t in turns)
+                 + sum(s["output_status"] == "FALLBACK" for s in scores))
+    v = store.get(debate_id, "VERDICT")
+    repairs += v["output_status"] == "REPAIRED"
+    fallbacks += v["output_status"] == "FALLBACK"
+    faults = sorted(set(meta.get("input", {}).get("fault_injection", []))) if config.faults_enabled() else []
+    summary = {"audit_event_count": len(audit) + 1,  # +1 for the RECORD_EMITTED event written next
+               "evidence_lookups": sum(e["status"] != "LOOKUP_LIMIT_REACHED" for e in evs),
+               "evidence_not_found": sum(e["status"] in ("NO_EVIDENCE_FOUND", "LOOKUP_LIMIT_REACHED") for e in evs),
+               "evidence_errors": sum(e["status"] == "LOOKUP_ERROR" for e in evs),
+               "output_repairs": int(repairs), "fallbacks_used": int(fallbacks), "faults_injected": faults}
+    degraded = summary["evidence_errors"] or repairs or fallbacks or faults
+    limits = config.limits_for(cap) | {"rounds_executed": len(rounds)}
+    rec = {"schema_version": "1.0.0", "debate_id": debate_id,
+           "status": "DEGRADED" if degraded else "COMPLETED",
+           "created_at": meta["created_at"], "completed_at": now_iso(),
+           "input": meta["input"], "limits": limits, "rounds": rounds, "scores": scores,
+           "bias_check": store.get(debate_id, "BIAS"), "verdict": v, "audit_summary": summary}
+    rec["integrity"] = {"algorithm": "sha256-canonical-json", "record_sha256": guardrails.canonical_hash(rec)}
+    return rec
+
+
+def emit_decision_record(debate_id: str, store) -> dict:
+    existing = store.get(debate_id, "RECORD")
+    if existing:
+        return existing
+    rec = assemble(debate_id, store)
+    result = guardrails.validate_record(rec)
+    if not result["valid"]:
+        store.audit(debate_id, "emit_decision_record", "CODE", "RECORD_INVALID",
+                    {"schema_errors": result["schema_errors"][:10], "cross_check_errors": result["cross_check_errors"][:10]})
+        raise RecordInvalid("decision record failed validation: " +
+                            "; ".join((result["schema_errors"] + result["cross_check_errors"])[:3]))
+    store.put(debate_id, "RECORD", rec)
+    store.audit(debate_id, "emit_decision_record", "CODE", "RECORD_EMITTED",
+                {"status": rec["status"], "sha256": rec["integrity"]["record_sha256"], "rounds": len(rec["rounds"])})
+    store.update_meta(debate_id, status=rec["status"], completed_at=rec["completed_at"],
+                      outcome=rec["verdict"]["outcome"])
+    return rec
